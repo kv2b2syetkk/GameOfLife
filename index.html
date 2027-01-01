@@ -4,19 +4,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Game Of Life</title>
+<title>Game Of Life 2.0</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
-    background: #171717;
+    overflow: hidden;
+    background: #18251b;
     color: white;
     font-family: Arial, sans-serif;
-    overflow: hidden;
 }
 
 button, input {
@@ -24,205 +22,206 @@ button, input {
 }
 
 button {
-    cursor: pointer;
     border: 0;
     border-radius: 8px;
-    padding: 11px 17px;
-    background: #eeeeee;
-    color: #171717;
+    padding: 10px 15px;
+    cursor: pointer;
     font-weight: bold;
+    background: #e7e7e7;
+    color: #222;
 }
 
-button:hover {
-    filter: brightness(.85);
+button:hover { filter: brightness(.85); }
+
+button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
 }
 
-.hidden {
-    display: none !important;
-}
+.hidden { display: none !important; }
 
 #setup {
-    max-width: 500px;
-    margin: 50px auto;
+    width: min(440px, 94%);
+    margin: 55px auto;
     padding: 25px;
-    background: #252525;
+    background: #252b26;
+    border: 1px solid #536054;
     border-radius: 15px;
 }
 
-h1 {
+#setup h1 {
     text-align: center;
+    color: #a8e8a7;
 }
 
-input {
+input, select {
     width: 100%;
     padding: 12px;
     margin: 7px 0;
     border-radius: 7px;
-    border: 1px solid #555;
-    background: #171717;
+    background: #171d18;
     color: white;
+    border: 1px solid #536054;
+}
+
+#startButton {
+    width: 100%;
+    margin-top: 15px;
+    background: #72c875;
 }
 
 #game {
     display: none;
+    width: 100vw;
     height: 100vh;
 }
 
-.topbar {
-    height: 65px;
-    background: #242424;
+#topbar {
+    height: 62px;
+    background: #202820;
+    border-bottom: 1px solid #526052;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 18px;
+    padding: 0 15px;
     position: relative;
     z-index: 5;
-    gap: 10px;
+    gap: 12px;
+}
+
+#logo {
+    font-weight: 900;
+    font-size: 19px;
+    color: #a8e8a7;
 }
 
 #turnInfo {
-    font-size: 19px;
     font-weight: bold;
+    text-align: center;
 }
 
-#boardViewport {
-    height: calc(100vh - 65px);
+#turnInfo small {
+    display: block;
+    font-size: 11px;
+    color: #aaa;
+    margin-top: 4px;
+}
+
+#world {
+    display: block;
     width: 100%;
-    overflow: hidden;
-    position: relative;
-    background-color: #202820;
-    background-image:
-        linear-gradient(#ffffff0b 1px, transparent 1px),
-        linear-gradient(90deg, #ffffff0b 1px, transparent 1px);
-    background-size: 45px 45px;
+    height: calc(100vh - 62px);
+    background: #547e4d;
+    cursor: crosshair;
 }
 
-#board {
+#sidePanel {
     position: absolute;
-    width: 900px;
-    height: 675px;
-    display: grid;
-    grid-template-columns: repeat(20, 45px);
-    grid-template-rows: repeat(15, 45px);
-    gap: 0;
-    left: 0;
-    top: 0;
-    transition: transform 1s ease-in-out;
-    transform-origin: 0 0;
-}
-
-.cell {
-    width: 43px;
-    height: 43px;
-    margin: 1px;
-    border: 1px solid #ffffff44;
-    background: #47764a;
-    border-radius: 5px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 10px;
-    position: relative;
-}
-
-.cell.special {
-    background: #765d35;
-}
-
-.cell.school {
-    background: #3269a5;
-}
-
-.cell.university {
-    background: #7546a4;
-}
-
-.cell.work {
-    background: #397c49;
-}
-
-.cell.church {
-    background: #777777;
-}
-
-.cell.house {
-    background: #986d42;
-}
-
-.playerToken {
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    position: absolute;
-    bottom: 2px;
-    right: 2px;
-    border: 2px solid white;
-    z-index: 2;
-}
-
-.panel {
-    position: absolute;
-    z-index: 4;
+    top: 76px;
     right: 12px;
-    top: 78px;
+    z-index: 4;
     width: 245px;
-    max-height: calc(100vh - 95px);
+    max-height: calc(100vh - 90px);
     overflow-y: auto;
-    background: #252525ee;
-    border: 1px solid #555;
     padding: 13px;
     border-radius: 12px;
+    border: 1px solid #536054;
+    background: #202820ee;
 }
 
-.panel h3 {
-    margin: 4px 0 12px;
+#sidePanel h3 {
+    margin: 5px 0 12px;
 }
 
 .info {
+    background: #303b31;
     padding: 8px;
-    background: #333;
     margin-bottom: 6px;
     border-radius: 6px;
+    font-size: 13px;
 }
 
-.green {
-    color: #52e878;
+.green { color: #63e77e; }
+.red { color: #ff6262; }
+
+#endTurn {
+    background: #a8e8a7;
 }
 
-.red {
-    color: #ff5555;
-}
-
-.white {
-    color: white;
-}
-
-#eventBox {
+#controls {
     position: absolute;
-    z-index: 8;
-    bottom: 20px;
+    bottom: 12px;
+    left: 12px;
+    z-index: 4;
+    background: #202820e8;
+    border: 1px solid #536054;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+#interaction {
+    position: absolute;
     left: 50%;
+    bottom: 20px;
     transform: translateX(-50%);
-    background: #252525;
-    border: 1px solid #777;
-    padding: 15px;
-    width: min(440px, 90%);
+    z-index: 6;
+    width: min(430px, 90%);
+    background: #202820;
+    border: 1px solid #a8e8a7;
+    padding: 17px;
     border-radius: 12px;
     text-align: center;
 }
 
-#eventBox p {
-    line-height: 1.5;
+#interaction h2 {
+    margin-top: 0;
 }
 
-#diceResult {
-    font-size: 25px;
-    font-weight: bold;
+#interactionButtons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+}
+
+#interactionButtons button {
+    background: #a8e8a7;
 }
 
 #playersList {
     display: grid;
-    gap: 7px;
+    gap: 5px;
+}
+
+#mobileControls {
+    display: none;
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    z-index: 5;
+    grid-template-columns: repeat(3, 43px);
+    gap: 4px;
+}
+
+#mobileControls button {
+    height: 42px;
+    padding: 0;
+    background: #263d2b;
+    color: white;
+    border: 1px solid #a8e8a7;
+}
+
+@media(max-width: 700px) {
+    #sidePanel {
+        width: 185px;
+        font-size: 12px;
+    }
+    #controls { display: none; }
+    #mobileControls { display: grid; }
+    #logo { font-size: 14px; }
+    #turnInfo { font-size: 12px; }
 }
 </style>
 </head>
@@ -242,86 +241,161 @@ input {
 
     <div id="nameInputs"></div>
 
-    <button onclick="startGame()">ROZPOCZNIJ GRE</button>
+    <button id="startButton" onclick="startGame()">
+        ROZPOCZNIJ GRE
+    </button>
 </div>
 
 <div id="game">
 
-    <div class="topbar">
-        <strong>GAME OF LIFE</strong>
-        <div id="turnInfo">Teraz tura: -</div>
-        <button onclick="nextTurn()">ZAKONCZ TURE</button>
-    </div>
+    <div id="topbar">
+        <div id="logo">GAME OF LIFE</div>
 
-    <div id="boardViewport">
-        <div id="board"></div>
-
-        <div class="panel">
-            <h3>INFORMACJE</h3>
-
-            <div id="playerInfo"></div>
-
-            <hr>
-
-            <h3>GRACZE</h3>
-            <div id="playersList"></div>
-
-            <hr>
-
-            <div id="diceResult">🎲 -</div>
-            <button onclick="rollDice()" id="rollButton">
-                RZUC KOSTKA
-            </button>
+        <div id="turnInfo">
+            Teraz tura: -
+            <small id="roundInfo">Runda 1</small>
         </div>
 
-        <div id="eventBox" class="hidden">
-            <h3 id="eventTitle"></h3>
-            <p id="eventDescription"></p>
-            <div id="eventButtons"></div>
-        </div>
+        <button id="endTurn" onclick="nextTurn()">
+            ZAKONCZ TURE
+        </button>
     </div>
+
+    <canvas id="world"></canvas>
+
+    <div id="sidePanel">
+        <h3>GRACZ</h3>
+        <div id="playerInfo"></div>
+
+        <hr>
+
+        <h3>POZOSTALI GRACZE</h3>
+        <div id="playersList"></div>
+    </div>
+
+    <div id="controls">
+        <b>STEROWANIE</b><br>
+        WASD / STRZALKI - ruch<br>
+        E - interakcja<br>
+        ZAKONCZ TURE - nastepny gracz
+    </div>
+
+    <div id="mobileControls">
+        <div></div>
+        <button data-dir="up">▲</button>
+        <div></div>
+        <button data-dir="left">◀</button>
+        <button data-dir="down">▼</button>
+        <button data-dir="right">▶</button>
+    </div>
+
+    <div id="interaction" class="hidden">
+        <h2 id="interactionTitle"></h2>
+        <p id="interactionDescription"></p>
+        <div id="interactionButtons"></div>
+    </div>
+
 </div>
 
 <script>
-const TOTAL_CELLS = 300;
+const canvas = document.getElementById("world");
+const ctx = canvas.getContext("2d");
+
+const WORLD_WIDTH = 2400;
+const WORLD_HEIGHT = 1800;
+
+const PLAYER_SPEED = 190;
 
 const COLORS = [
     "#ff5555",
     "#55aaff",
     "#55dd77",
-    "#e8c34a"
+    "#f2cb50"
 ];
 
 let players = [];
 let currentPlayer = 0;
 let round = 1;
-let moving = false;
-let hasRolled = false;
-let pendingEvent = null;
 
-const cellTypes = {
-    0: "START",
-    10: "SCHOOL",
-    25: "NORMAL",
-    40: "SCHOOL",
-    55: "NORMAL",
-    70: "CHURCH",
-    85: "WORK",
-    100: "UNIVERSITY",
-    115: "NORMAL",
-    130: "HOUSE",
-    145: "WORK",
-    160: "NORMAL",
-    175: "CHURCH",
-    190: "WORK",
-    205: "UNIVERSITY",
-    220: "HOUSE",
-    235: "WORK",
-    250: "NORMAL",
-    265: "CHURCH",
-    280: "WORK",
-    299: "FINISH"
-};
+let camera = { x: 0, y: 0 };
+let keys = {};
+
+let interactionOpen = false;
+let lastTime = 0;
+
+let buildings = [
+    {
+        name: "Szkola podstawowa",
+        type: "school",
+        x: 220, y: 180, w: 240, h: 150,
+        color: "#387bc0",
+        emoji: "🏫"
+    },
+    {
+        name: "Uniwersytet",
+        type: "university",
+        x: 850, y: 160, w: 280, h: 170,
+        color: "#8752b8",
+        emoji: "🎓"
+    },
+    {
+        name: "Kosciol",
+        type: "church",
+        x: 1600, y: 180, w: 200, h: 190,
+        color: "#888888",
+        emoji: "⛪"
+    },
+    {
+        name: "Urzad pracy",
+        type: "work",
+        x: 350, y: 850, w: 240, h: 150,
+        color: "#347a4b",
+        emoji: "💼"
+    },
+    {
+        name: "Centrum biznesowe",
+        type: "business",
+        x: 950, y: 850, w: 300, h: 190,
+        color: "#4b758f",
+        emoji: "🏢"
+    },
+    {
+        name: "Sklep",
+        type: "shop",
+        x: 1700, y: 850, w: 200, h: 140,
+        color: "#b77b38",
+        emoji: "🛒"
+    },
+    {
+        name: "Dom mieszkalny",
+        type: "house",
+        x: 250, y: 1350, w: 180, h: 140,
+        color: "#a66b42",
+        emoji: "🏠"
+    },
+    {
+        name: "Dom mieszkalny",
+        type: "house",
+        x: 700, y: 1350, w: 180, h: 140,
+        color: "#a66b42",
+        emoji: "🏠"
+    },
+    {
+        name: "Szpital",
+        type: "hospital",
+        x: 1550, y: 1320, w: 260, h: 170,
+        color: "#b54b4b",
+        emoji: "🏥"
+    }
+];
+
+let trees = [
+    [100,100],[550,160],[700,400],[1300,160],
+    [1950,180],[2200,400],[200,600],[700,700],
+    [1400,600],[2000,650],[100,1100],[650,1150],
+    [1150,1250],[2000,1150],[2150,1500],
+    [1100,1550],[1350,1600],[500,500],[1850,500]
+];
 
 function createInputs() {
     const count = Number(
@@ -332,11 +406,11 @@ function createInputs() {
     container.innerHTML = "";
 
     for (let i = 0; i < count; i++) {
-        container.innerHTML += `
-            <input id="name${i}"
-            placeholder="Nazwa gracza ${i + 1}"
-            value="Gracz ${i + 1}">
-        `;
+        const input = document.createElement("input");
+        input.id = "name" + i;
+        input.value = "Gracz " + (i + 1);
+        input.placeholder = "Nazwa gracza " + (i + 1);
+        container.appendChild(input);
     }
 }
 
@@ -350,316 +424,581 @@ function startGame() {
     players = [];
 
     for (let i = 0; i < count; i++) {
-        const name = document.getElementById("name" + i).value.trim();
-
         players.push({
-            name: name || "Gracz " + (i + 1),
+            name: document.getElementById("name" + i).value.trim()
+                || "Gracz " + (i + 1),
+
+            x: 510 + i * 45,
+            y: 550,
+
             age: 7,
-            position: 0,
             money: 1000,
             happiness: 50,
-            job: "Brak pracy",
-            salary: 0,
+
             education: "Szkola podstawowa",
-            schoolCompleted: false,
             universityCompleted: false,
             studying: false,
-            house: "Brak",
+            studyTurns: 0,
+
+            job: "Brak pracy",
+            salary: 0,
             tax: 0,
-            turns: 0,
-            finished: false
+
+            house: "Brak",
+            turns: 0
         });
     }
 
     document.getElementById("setup").style.display = "none";
     document.getElementById("game").style.display = "block";
 
-    createBoard();
+    resizeCanvas();
     updateUI();
     focusCamera();
+
+    requestAnimationFrame(gameLoop);
 }
 
-function createBoard() {
-    const board = document.getElementById("board");
-    board.innerHTML = "";
+function resizeCanvas() {
+    canvas.width = canvas.clientWidth * devicePixelRatio;
+    canvas.height = canvas.clientHeight * devicePixelRatio;
 
-    for (let i = 0; i < TOTAL_CELLS; i++) {
-        const cell = document.createElement("div");
-        cell.className = "cell";
-        cell.id = "cell" + i;
-
-        const type = cellTypes[i] || "NORMAL";
-
-        if (type === "SCHOOL") cell.classList.add("school");
-        if (type === "UNIVERSITY") cell.classList.add("university");
-        if (type === "WORK") cell.classList.add("work");
-        if (type === "CHURCH") cell.classList.add("church");
-        if (type === "HOUSE") cell.classList.add("house");
-
-        const icons = {
-            START: "START",
-            SCHOOL: "🏫",
-            UNIVERSITY: "🎓",
-            WORK: "💼",
-            CHURCH: "⛪",
-            HOUSE: "🏠",
-            FINISH: "🏁",
-            NORMAL: ""
-        };
-
-        cell.textContent = icons[type] || "";
-
-        board.appendChild(cell);
-    }
-
-    renderTokens();
+    ctx.setTransform(
+        devicePixelRatio, 0,
+        0, devicePixelRatio, 0, 0
+    );
 }
 
-function renderTokens() {
-    document.querySelectorAll(".playerToken").forEach(el => el.remove());
+window.addEventListener("resize", resizeCanvas);
 
-    players.forEach(player => {
-        const cell = document.getElementById("cell" + player.position);
-        if (!cell) return;
-
-        const token = document.createElement("div");
-        token.className = "playerToken";
-        token.style.background = COLORS[players.indexOf(player)];
-
-        cell.appendChild(token);
-    });
-}
-
-function focusCamera() {
-    const player = players[currentPlayer];
-    const cell = document.getElementById("cell" + player.position);
-    const viewport = document.getElementById("boardViewport");
-    const board = document.getElementById("board");
-
-    if (!cell) return;
-
-    const x = cell.offsetLeft + cell.offsetWidth / 2;
-    const y = cell.offsetTop + cell.offsetHeight / 2;
-
-    const scale = 1.5;
-
-    const moveX = viewport.clientWidth / 2 - x * scale;
-    const moveY = viewport.clientHeight / 2 - y * scale;
-
-    const minX = viewport.clientWidth - 900 * scale;
-    const minY = viewport.clientHeight - 675 * scale;
-
-    const finalX = Math.min(0, Math.max(minX, moveX));
-    const finalY = Math.min(0, Math.max(minY, moveY));
-
-    board.style.transform =
-        `translate(${finalX}px, ${finalY}px) scale(${scale})`;
+function getPlayer() {
+    return players[currentPlayer];
 }
 
 function updateUI() {
-    const player = players[currentPlayer];
+    const p = getPlayer();
 
-    document.getElementById("turnInfo").textContent =
-        "Teraz tura: " + player.name;
+    document.getElementById("turnInfo").innerHTML =
+        "Teraz tura: " + p.name +
+        "<small>Runda " + round + "</small>";
+
+    document.getElementById("roundInfo").textContent =
+        "Wiek: " + p.age + " lat";
 
     document.getElementById("playerInfo").innerHTML = `
-        <div class="info white">👤 ${player.name}</div>
-        <div class="info white">Wiek: ${player.age} lat</div>
-        <div class="info white">Edukacja: ${player.education}</div>
-        <div class="info white">Praca: ${player.job}</div>
-        <div class="info green">Zarobki: ${player.salary}$</div>
-        <div class="info red">Podatki: ${player.tax}$</div>
-        <div class="info white">Pieniadze: ${player.money}$</div>
-        <div class="info white">Dom: ${player.house}</div>
-        <div class="info white">Szczescie: ${player.happiness}/100</div>
+        <div class="info">👤 ${p.name}</div>
+        <div class="info">Wiek: ${p.age} lat</div>
+        <div class="info">Edukacja: ${p.education}</div>
+        <div class="info">Praca: ${p.job}</div>
+        <div class="info green">Zarobki: ${p.salary}$</div>
+        <div class="info red">Podatki: ${p.tax}$</div>
+        <div class="info">Pieniadze: ${p.money}$</div>
+        <div class="info">Dom: ${p.house}</div>
+        <div class="info">Szczescie: ${p.happiness}/100</div>
     `;
 
     document.getElementById("playersList").innerHTML =
-        players.map((p, i) => `
+        players.map((player, i) => `
             <div class="info"
             style="border-left:4px solid ${COLORS[i]}">
-                ${p.name} | ${p.age} lat
+                ${player.name}
                 ${i === currentPlayer ? " ← TURA" : ""}
             </div>
         `).join("");
-
-    document.getElementById("rollButton").disabled =
-        hasRolled || player.finished;
 }
 
-function rollDice() {
-    if (hasRolled || moving || pendingEvent) return;
+// MAPA
 
-    hasRolled = true;
+function drawWorld() {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
 
-    const dice = Math.floor(Math.random() * 6) + 1;
+    ctx.clearRect(0, 0, w, h);
 
-    document.getElementById("diceResult").textContent =
-        "🎲 " + dice;
+    ctx.save();
+    ctx.translate(-camera.x, -camera.y);
 
-    movePlayer(dice);
-}
+    // Trawa
+    ctx.fillStyle = "#54834e";
+    ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
-function movePlayer(amount) {
-    moving = true;
+    // Teren i wzory
+    for (let x = 0; x < WORLD_WIDTH; x += 100) {
+        for (let y = 0; y < WORLD_HEIGHT; y += 100) {
+            ctx.fillStyle =
+                ((x + y) / 100) % 2 === 0
+                ? "#588650"
+                : "#507b49";
 
-    const player = players[currentPlayer];
+            ctx.fillRect(x, y, 100, 100);
+        }
+    }
 
-    let steps = 0;
+    // Drogi
+    ctx.fillStyle = "#62645f";
 
-    const interval = setInterval(() => {
-        player.position++;
-        steps++;
+    ctx.fillRect(0, 490, WORLD_WIDTH, 105);
+    ctx.fillRect(0, 1080, WORLD_WIDTH, 105);
 
-        if (player.position >= TOTAL_CELLS - 1) {
-            player.position = TOTAL_CELLS - 1;
+    ctx.fillRect(600, 0, 110, WORLD_HEIGHT);
+    ctx.fillRect(1400, 0, 110, WORLD_HEIGHT);
+
+    // Linie na drogach
+    ctx.strokeStyle = "#e9dc9a";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([25, 20]);
+
+    ctx.beginPath();
+    ctx.moveTo(0, 542);
+    ctx.lineTo(WORLD_WIDTH, 542);
+
+    ctx.moveTo(0, 1132);
+    ctx.lineTo(WORLD_WIDTH, 1132);
+
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Parki
+    ctx.fillStyle = "#3e7543";
+    ctx.fillRect(1150, 350, 200, 300);
+    ctx.fillRect(1850, 350, 300, 250);
+
+    ctx.fillStyle = "#9cbb72";
+    ctx.fillRect(1170, 370, 160, 260);
+    ctx.fillRect(1870, 370, 260, 210);
+
+    // Drzewa
+    trees.forEach(([x, y]) => {
+        ctx.fillStyle = "#553e2b";
+        ctx.fillRect(x - 5, y + 10, 10, 22);
+
+        ctx.fillStyle = "#24613a";
+        ctx.beginPath();
+        ctx.arc(x, y, 23, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#39804b";
+        ctx.beginPath();
+        ctx.arc(x - 7, y - 7, 13, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    // Budynki
+    buildings.forEach(b => {
+        ctx.fillStyle = "#00000044";
+        ctx.fillRect(b.x + 10, b.y + 12, b.w, b.h);
+
+        ctx.fillStyle = b.color;
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+
+        ctx.fillStyle = "#ffffff22";
+        ctx.fillRect(b.x + 10, b.y + 10, b.w - 20, 25);
+
+        ctx.fillStyle = "#252525";
+        ctx.fillRect(
+            b.x + b.w / 2 - 17,
+            b.y + b.h - 35,
+            34, 35
+        );
+
+        // Okna
+        ctx.fillStyle = "#a9d8e6";
+
+        for (let wx = b.x + 25; wx < b.x + b.w - 20; wx += 55) {
+            ctx.fillRect(wx, b.y + 50, 25, 22);
         }
 
-        renderTokens();
-        focusCamera();
+        ctx.fillStyle = "white";
+        ctx.textAlign = "center";
+        ctx.font = "bold 15px Arial";
 
-        if (steps >= amount ||
-            player.position >= TOTAL_CELLS - 1) {
+        ctx.fillText(
+            b.emoji + " " + b.name,
+            b.x + b.w / 2,
+            b.y - 12
+        );
+    });
 
-            clearInterval(interval);
-            moving = false;
+    // Gracze
+    players.forEach((p, i) => {
+        ctx.fillStyle = "#00000055";
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 13, 15, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
 
-            if (player.position === TOTAL_CELLS - 1) {
-                player.finished = true;
-                showEvent(
-                    "META!",
-                    player.name + " dotarl do mety!",
-                    [{text: "OK", action: closeEvent}]
-                );
-            } else {
-                checkCell();
-            }
+        ctx.fillStyle = COLORS[i];
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 13, 0, Math.PI * 2);
+        ctx.fill();
 
-            updateUI();
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "white";
+        ctx.textAlign = "center";
+        ctx.font = "bold 12px Arial";
+        ctx.fillText(p.name, p.x, p.y - 21);
+
+        if (i === currentPlayer) {
+            ctx.strokeStyle = "#fff2a1";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 20, 0, Math.PI * 2);
+            ctx.stroke();
         }
-    }, 350);
+    });
+
+    ctx.restore();
 }
 
-function checkCell() {
-    const player = players[currentPlayer];
-    const type = cellTypes[player.position] || "NORMAL";
+// KOLIZJE
 
-    switch (type) {
-        case "SCHOOL":
+function collides(x, y) {
+    const radius = 12;
+
+    if (
+        x < radius ||
+        y < radius ||
+        x > WORLD_WIDTH - radius ||
+        y > WORLD_HEIGHT - radius
+    ) return true;
+
+    for (const b of buildings) {
+        if (
+            x + radius > b.x &&
+            x - radius < b.x + b.w &&
+            y + radius > b.y &&
+            y - radius < b.y + b.h
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// KAMERA
+
+function focusCamera() {
+    const p = getPlayer();
+
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+
+    const targetX = p.x - w / 2;
+    const targetY = p.y - h / 2;
+
+    camera.x = Math.max(
+        0,
+        Math.min(WORLD_WIDTH - w, targetX)
+    );
+
+    camera.y = Math.max(
+        0,
+        Math.min(WORLD_HEIGHT - h, targetY)
+    );
+}
+
+function gameLoop(time) {
+    const delta = Math.min((time - lastTime) / 1000 || 0, 0.05);
+    lastTime = time;
+
+    if (!interactionOpen) {
+        updateMovement(delta);
+    }
+
+    const p = getPlayer();
+
+    // Plynne podazanie kamery
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+
+    const targetX = Math.max(
+        0,
+        Math.min(WORLD_WIDTH - w, p.x - w / 2)
+    );
+
+    const targetY = Math.max(
+        0,
+        Math.min(WORLD_HEIGHT - h, p.y - h / 2)
+    );
+
+    camera.x += (targetX - camera.x) * Math.min(1, delta * 6);
+    camera.y += (targetY - camera.y) * Math.min(1, delta * 6);
+
+    drawWorld();
+
+    requestAnimationFrame(gameLoop);
+}
+
+function updateMovement(delta) {
+    const p = getPlayer();
+
+    let dx = 0;
+    let dy = 0;
+
+    if (keys["w"] || keys["arrowup"]) dy--;
+    if (keys["s"] || keys["arrowdown"]) dy++;
+    if (keys["a"] || keys["arrowleft"]) dx--;
+    if (keys["d"] || keys["arrowright"]) dx++;
+
+    if (!dx && !dy) return;
+
+    const length = Math.hypot(dx, dy);
+
+    dx /= length;
+    dy /= length;
+
+    const speed = PLAYER_SPEED * delta;
+
+    const newX = p.x + dx * speed;
+    const newY = p.y + dy * speed;
+
+    if (!collides(newX, p.y)) p.x = newX;
+    if (!collides(p.x, newY)) p.y = newY;
+}
+
+// KLAWIATURA
+
+window.addEventListener("keydown", e => {
+    const key = e.key.toLowerCase();
+
+    if ([
+        "arrowup", "arrowdown",
+        "arrowleft", "arrowright",
+        " "
+    ].includes(key)) {
+        e.preventDefault();
+    }
+
+    if (key === "e" && !e.repeat && !interactionOpen) {
+        interact();
+        return;
+    }
+
+    keys[key] = true;
+});
+
+window.addEventListener("keyup", e => {
+    keys[e.key.toLowerCase()] = false;
+});
+
+window.addEventListener("blur", () => {
+    keys = {};
+});
+
+// STEROWANIE MOBILNE
+
+document.querySelectorAll("[data-dir]").forEach(button => {
+    const direction = button.dataset.dir;
+
+    const mapping = {
+        up: "arrowup",
+        down: "arrowdown",
+        left: "arrowleft",
+        right: "arrowright"
+    };
+
+    button.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        keys[mapping[direction]] = true;
+    });
+
+    ["pointerup", "pointerleave", "pointercancel"].forEach(event => {
+        button.addEventListener(event, () => {
+            keys[mapping[direction]] = false;
+        });
+    });
+});
+
+// INTERAKCJE
+
+function nearestBuilding() {
+    const p = getPlayer();
+
+    let nearest = null;
+    let bestDistance = Infinity;
+
+    buildings.forEach(b => {
+        const centerX = b.x + b.w / 2;
+        const centerY = b.y + b.h / 2;
+
+        const distance = Math.hypot(
+            p.x - centerX,
+            p.y - centerY
+        );
+
+        if (distance < bestDistance) {
+            bestDistance = distance;
+            nearest = b;
+        }
+    });
+
+    return bestDistance < 125 ? nearest : null;
+}
+
+function interact() {
+    const building = nearestBuilding();
+
+    if (!building) {
+        openEvent(
+            "BRAK INTERAKCJI",
+            "Podejdz blizej do budynku, aby z niego skorzystac.",
+            [{ text: "OK", action: closeEvent }]
+        );
+        return;
+    }
+
+    switch (building.type) {
+        case "school":
             schoolEvent();
             break;
-
-        case "UNIVERSITY":
+        case "university":
             universityEvent();
             break;
-
-        case "WORK":
+        case "work":
+        case "business":
             workEvent();
             break;
-
-        case "CHURCH":
+        case "church":
             churchEvent();
             break;
-
-        case "HOUSE":
+        case "house":
             houseEvent();
             break;
-
-        default:
-            randomEvent();
+        case "shop":
+            shopEvent();
+            break;
+        case "hospital":
+            hospitalEvent();
+            break;
     }
 }
 
-function showEvent(title, description, buttons) {
-    pendingEvent = true;
+function openEvent(title, description, buttons) {
+    interactionOpen = true;
 
-    document.getElementById("eventTitle").textContent = title;
-    document.getElementById("eventDescription").textContent = description;
+    document.getElementById("interactionTitle").textContent = title;
+    document.getElementById("interactionDescription").textContent =
+        description;
 
-    const container = document.getElementById("eventButtons");
+    const container = document.getElementById("interactionButtons");
     container.innerHTML = "";
 
-    buttons.forEach(button => {
-        const el = document.createElement("button");
-        el.textContent = button.text;
-        el.style.margin = "4px";
-        el.onclick = button.action;
-        container.appendChild(el);
+    buttons.forEach(b => {
+        const button = document.createElement("button");
+        button.textContent = b.text;
+        button.onclick = b.action;
+        container.appendChild(button);
     });
 
-    document.getElementById("eventBox").classList.remove("hidden");
+    document.getElementById("interaction").classList.remove("hidden");
 }
 
 function closeEvent() {
-    document.getElementById("eventBox").classList.add("hidden");
-    pendingEvent = null;
+    interactionOpen = false;
+    document.getElementById("interaction").classList.add("hidden");
     updateUI();
 }
 
 function schoolEvent() {
-    const p = players[currentPlayer];
+    const p = getPlayer();
 
-    if (p.age >= 16) {
-        showEvent(
+    if (p.age < 7) {
+        openEvent(
             "SZKOLA",
-            "Mozesz kontynuowac edukacje lub przygotowac sie do pracy.",
-            [{text: "DALEJ", action: closeEvent}]
-        );
-    } else {
-        showEvent(
-            "SZKOLA",
-            "Uczysz sie w szkole. Edukacja jest wazna!",
-            [{text: "DALEJ", action: closeEvent}]
-        );
-    }
-}
-
-function universityEvent() {
-    const p = players[currentPlayer];
-
-    if (p.age < 19) {
-        showEvent(
-            "UNIWERSYTET",
-            "Musisz miec przynajmniej 19 lat.",
+            "Na szkole jest jeszcze za wczesnie.",
             [{text: "OK", action: closeEvent}]
         );
         return;
     }
 
-    showEvent(
+    if (p.age < 16) {
+        p.education = "Szkola podstawowa";
+        openEvent(
+            "SZKOLA PODSTAWOWA",
+            "Kontynuujesz nauke w szkole podstawowej.",
+            [{text: "DALEJ", action: closeEvent}]
+        );
+        return;
+    }
+
+    if (p.age < 19) {
+        p.education = "Szkola srednia";
+        openEvent(
+            "SZKOLA SREDNIA",
+            "Mozesz kontynuowac nauke albo przygotowac sie do pracy.",
+            [{text: "DALEJ", action: closeEvent}]
+        );
+        return;
+    }
+
+    openEvent(
+        "EDUKACJA",
+        "Masz juz wiek pozwalajacy na dalsza edukacje.",
+        [{text: "OK", action: closeEvent}]
+    );
+}
+
+function universityEvent() {
+    const p = getPlayer();
+
+    if (p.age < 19) {
+        openEvent(
+            "UNIWERSYTET",
+            "Uniwersytet jest dostepny od 19 roku zycia.",
+            [{text: "OK", action: closeEvent}]
+        );
+        return;
+    }
+
+    if (p.universityCompleted) {
+        openEvent(
+            "UNIWERSYTET",
+            "Masz juz ukonczone studia!",
+            [{text: "OK", action: closeEvent}]
+        );
+        return;
+    }
+
+    if (p.studying) {
+        openEvent(
+            "UNIWERSYTET",
+            "Jestes studentem. Postep: " + p.studyTurns + "/5 tur.",
+            [{text: "OK", action: closeEvent}]
+        );
+        return;
+    }
+
+    openEvent(
         "UNIWERSYTET",
         "Mozesz rozpoczac studia lub pominac uniwersytet i isc do pracy.",
         [
             {
-                text: "STUDIUJ",
+                text: "ROZPOCZNIJ STUDIA",
                 action: () => {
                     p.studying = true;
+                    p.studyTurns = 0;
                     p.education = "Student";
-                    p.money -= 500;
                     closeEvent();
-                    updateUI();
                 }
             },
             {
                 text: "POMIN STUDIA",
-                action: () => {
-                    p.studying = false;
-                    p.education = "Bez studiow";
-                    closeEvent();
-                    updateUI();
-                }
+                action: closeEvent
             }
         ]
     );
 }
 
 function workEvent() {
-    const p = players[currentPlayer];
+    const p = getPlayer();
 
     if (p.age < 16) {
-        showEvent(
+        openEvent(
             "PRACA",
-            "Mozesz podjac prace po ukonczeniu 16 lat.",
+            "Praca jest dostepna od 16 roku zycia.",
             [{text: "OK", action: closeEvent}]
         );
         return;
@@ -673,166 +1012,178 @@ function workEvent() {
 
     if (p.universityCompleted) {
         jobs.push(
-            {name: "Inzynier", salary: 5500},
-            {name: "Lekarz", salary: 6500},
-            {name: "Programista", salary: 6000}
+            {name: "Inzynier", salary: 5000},
+            {name: "Programista", salary: 6000},
+            {name: "Lekarz", salary: 6500}
         );
     }
 
-    showEvent(
-        "OFERTY PRACY",
-        "Wybierz zawod. Zarobki zależą od wyksztalcenia.",
-        jobs.map(job => ({
-            text: job.name + " (" + job.salary + "$)",
-            action: () => {
-                p.job = job.name;
-                p.salary = job.salary;
-                closeEvent();
-                updateUI();
-            }
-        }))
+    const buttons = jobs.map(job => ({
+        text: job.name + " | " + job.salary + "$",
+        action: () => {
+            p.job = job.name;
+            p.salary = job.salary;
+            closeEvent();
+        }
+    }));
+
+    buttons.push({
+        text: "ZREZYGNUJ Z PRACY",
+        action: () => {
+            p.job = "Brak pracy";
+            p.salary = 0;
+            closeEvent();
+        }
+    });
+
+    openEvent(
+        "URZAD PRACY",
+        "Wybierz stanowisko. Wyksztalcenie otwiera dodatkowe zawody.",
+        buttons
     );
 }
 
 function churchEvent() {
-    const p = players[currentPlayer];
+    const p = getPlayer();
 
-    showEvent(
+    openEvent(
         "KOSCIOL",
-        "Miejsce odpoczynku i spotkan.",
+        "Mozesz tutaj odpoczac.",
         [
             {
                 text: "ODPOCZNIJ",
                 action: () => {
                     p.happiness = Math.min(100, p.happiness + 10);
                     closeEvent();
-                    updateUI();
                 }
             },
-            {text: "DALEJ", action: closeEvent}
+            {text: "WYJDZ", action: closeEvent}
         ]
     );
 }
 
 function houseEvent() {
-    const p = players[currentPlayer];
+    const p = getPlayer();
 
-    showEvent(
+    if (p.house !== "Brak") {
+        openEvent(
+            "DOM",
+            "Masz juz wlasny dom.",
+            [{text: "OK", action: closeEvent}]
+        );
+        return;
+    }
+
+    openEvent(
         "DOM",
         "Mozesz kupic dom za 3000$.",
         [
             {
                 text: "KUP DOM",
                 action: () => {
-                    if (p.money >= 3000 && p.house === "Brak") {
+                    if (p.money >= 3000) {
                         p.money -= 3000;
                         p.house = "Wlasny dom";
                         p.happiness = Math.min(100, p.happiness + 15);
+                    } else {
+                        alert("Masz za malo pieniedzy!");
                     }
                     closeEvent();
-                    updateUI();
                 }
             },
-            {text: "POMIN", action: closeEvent}
+            {text: "WYJDZ", action: closeEvent}
         ]
     );
 }
 
-function randomEvent() {
-    const p = players[currentPlayer];
+function shopEvent() {
+    const p = getPlayer();
 
-    const events = [
-        {
-            title: "PREZENT",
-            description: "Otrzymujesz 500$!",
-            action: () => p.money += 500
-        },
-        {
-            title: "NIESPODZIEWANY WYDATEK",
-            description: "Tracisz 200$.",
-            action: () => p.money -= 200
-        },
-        {
-            title: "DOBRY DZIEN",
-            description: "Twoje szczescie wzrasta o 10.",
-            action: () => p.happiness = Math.min(100, p.happiness + 10)
-        },
-        {
-            title: "ZWYKLY DZIEN",
-            description: "Nic szczegolnego sie nie wydarzylo.",
-            action: () => {}
-        }
-    ];
-
-    const event = events[Math.floor(Math.random() * events.length)];
-
-    event.action();
-
-    showEvent(
-        event.title,
-        event.description,
-        [{text: "DALEJ", action: closeEvent}]
+    openEvent(
+        "SKLEP",
+        "Kupujesz produkty za 100$.",
+        [
+            {
+                text: "ZROB ZAKUPY",
+                action: () => {
+                    if (p.money >= 100) {
+                        p.money -= 100;
+                        p.happiness = Math.min(100, p.happiness + 5);
+                    }
+                    closeEvent();
+                }
+            },
+            {text: "WYJDZ", action: closeEvent}
+        ]
     );
 }
 
+function hospitalEvent() {
+    const p = getPlayer();
+
+    openEvent(
+        "SZPITAL",
+        "Wizyta kosztuje 300$.",
+        [
+            {
+                text: "ODPOCZNIJ",
+                action: () => {
+                    if (p.money >= 300) {
+                        p.money -= 300;
+                        p.happiness = Math.min(100, p.happiness + 15);
+                    }
+                    closeEvent();
+                }
+            },
+            {text: "WYJDZ", action: closeEvent}
+        ]
+    );
+}
+
+// TURY
+
 function nextTurn() {
-    if (moving || pendingEvent) return;
+    if (interactionOpen) return;
 
-    if (!hasRolled) {
-        showEvent(
-            "TURA",
-            "Najpierw rzuc kostka!",
-            [{text: "OK", action: closeEvent}]
-        );
-        return;
-    }
+    const p = getPlayer();
 
-    const oldPlayer = players[currentPlayer];
-
-    // Rozliczenie wynagrodzenia
-    if (oldPlayer.job !== "Brak pracy") {
-        oldPlayer.tax = Math.round(oldPlayer.salary * 0.4);
-        oldPlayer.money += oldPlayer.salary - oldPlayer.tax;
+    // Wynagrodzenie
+    if (p.job !== "Brak pracy") {
+        p.tax = Math.round(p.salary * 0.4);
+        p.money += p.salary - p.tax;
     } else {
-        oldPlayer.tax = 0;
+        p.tax = 0;
     }
 
-    oldPlayer.turns++;
+    p.turns++;
 
-    // Co 5 tur gracza uplywa kolejny rok
-    if (oldPlayer.turns % 5 === 0) {
-        oldPlayer.age++;
+    // Starzenie sie
+    if (p.turns % 5 === 0) {
+        p.age++;
 
-        if (oldPlayer.age === 16) {
-            oldPlayer.education = "Szkola srednia";
+        if (p.age >= 16 && p.age < 19) {
+            p.education = "Szkola srednia";
+        }
+
+        if (p.studying) {
+            p.studyTurns++;
+
+            if (p.studyTurns >= 5) {
+                p.studying = false;
+                p.universityCompleted = true;
+                p.education = "Wyksztalcenie wyzsze";
+            }
         }
     }
 
-    if (oldPlayer.studying && oldPlayer.turns % 5 === 0) {
-        if (oldPlayer.age >= 24) {
-            oldPlayer.studying = false;
-            oldPlayer.universityCompleted = true;
-            oldPlayer.education = "Wyksztalcenie wyzsze";
-        }
-    }
+    currentPlayer = (currentPlayer + 1) % players.length;
 
-    let next = currentPlayer;
-
-    do {
-        next = (next + 1) % players.length;
-    } while (players[next].finished &&
-             players.some(p => !p.finished));
-
-    currentPlayer = next;
-    hasRolled = false;
-
-    round++;
-
-    document.getElementById("diceResult").textContent = "🎲 -";
+    if (currentPlayer === 0) round++;
 
     updateUI();
     focusCamera();
 }
+
 </script>
 
 </body>
