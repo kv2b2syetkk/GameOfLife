@@ -7,35 +7,57 @@
 <title>Game Of Life</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#17251c;color:white;font-family:Arial,sans-serif;overflow:hidden}
-button,input{font:inherit}
-button{border:0;border-radius:9px;padding:11px 16px;background:#f0f0f0;color:#171717;font-weight:bold;cursor:pointer}
-button:hover{filter:brightness(.88)}
-#setup{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#14251c,#263d2c);z-index:5}
-.panel{background:#202d24;border:1px solid #536a56;border-radius:18px;padding:25px;width:min(440px,92vw);box-shadow:0 12px 50px #0008}
-.panel h1{margin-top:0;text-align:center}
+body{margin:0;background:#17231b;color:white;font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+button{border:0;border-radius:10px;padding:12px 17px;font-weight:bold;cursor:pointer;background:#eee;color:#222}
+button:hover{filter:brightness(.9)}
+button:disabled{opacity:.4;cursor:not-allowed}
+#setup{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle,#38583c,#101b13);z-index:10;padding:15px}
+.panel{width:min(440px,95vw);padding:26px;background:#202e24;border:1px solid #637d63;border-radius:18px;box-shadow:0 15px 50px #0008}
+.panel h1{text-align:center;margin-top:0}
 .panel input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:0}
-#nameFields{margin:12px 0}
-#start{width:100%;background:#79d879}
+.panel select{width:100%;padding:12px;border-radius:8px}
+#start{width:100%;background:#7bd67d;margin-top:12px}
 #game{display:none}
-#topbar{position:fixed;z-index:2;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
-.info{background:#17231de8;border:1px solid #526b57;border-radius:12px;padding:10px 14px;pointer-events:auto}
-#stats{display:flex;gap:8px;flex-wrap:wrap}
-.stat{padding:5px 8px;border-radius:6px;background:#293b30;font-size:13px}
-.green{color:#7bdf8b}.red{color:#ff7777}
-#gameCanvas{display:block;width:100vw;height:100vh}
-#bottom{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:2}
-#turnButton{background:#f3c45d}
-#directionMenu{display:none;position:fixed;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,90vw);background:#202d24;border:2px solid #a4d8a4;border-radius:18px;padding:20px;text-align:center;box-shadow:0 10px 60px #000b}
-#directionMenu h2{margin:0 0 8px}
-#directions{display:grid;gap:9px;margin-top:15px}
-.direction{background:#dff3df;padding:14px}
-#message{font-size:13px;color:#c5d6c6;margin-top:9px}
-#buildingMenu{display:none;position:fixed;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,90vw);background:#202d24;border:2px solid #a4d8a4;border-radius:18px;padding:20px;text-align:center}
-#buildingMenu button{margin:5px}
-#closeBuilding{background:#aaa}
-#hint{position:fixed;bottom:65px;left:50%;transform:translateX(-50%);background:#17231de8;padding:8px 13px;border-radius:9px;font-size:13px;text-align:center}
-@media(max-width:600px){#topbar{flex-direction:column;align-items:flex-start}.info{padding:7px 10px}#stats{gap:4px}.stat{font-size:11px}}
+#header{position:fixed;top:10px;left:10px;right:10px;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.box{background:#19251eeF;border:1px solid #526c55;border-radius:12px;padding:11px 14px;pointer-events:auto}
+#stats{display:flex;gap:7px;flex-wrap:wrap;max-width:70vw}
+.stat{background:#2c3c30;border-radius:7px;padding:6px 9px;font-size:13px}
+.green{color:#7ee38c}.red{color:#ff7777}
+#boardWrap{position:fixed;inset:0;overflow:hidden;background:#91ad78}
+#board{position:absolute;width:1500px;height:1100px;transform-origin:0 0}
+#board svg{position:absolute;inset:0;width:100%;height:100%}
+.tile{position:absolute;width:82px;height:82px;border:4px solid #fff;border-radius:15px;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;color:#18221a;font-size:12px;font-weight:bold;box-shadow:0 5px 0 #0003;transform:translate(-50%,-50%);z-index:2;padding:4px}
+.tile b{font-size:23px}
+.tile small{font-size:10px;margin-top:3px}
+.tile.start{background:#70d17b}
+.tile.work{background:#83d58b}
+.tile.tax{background:#ef7777}
+.tile.education{background:#78bce9}
+.tile.marry{background:#d6a0e9}
+.tile.event{background:#f4c86b}
+.tile.home{background:#d6b18a}
+.tile.finish{background:#e8e8e8}
+.player{position:absolute;width:27px;height:27px;border:3px solid white;border-radius:50%;z-index:5;transform:translate(-50%,-50%);box-shadow:0 3px 6px #0008;transition:left .08s linear,top .08s linear}
+#controls{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:9px;align-items:center;background:#18251eeF;padding:10px;border:1px solid #536a56;border-radius:15px}
+#roll{background:#f0c65c;font-size:16px}
+#dice{font-size:32px;min-width:45px;text-align:center}
+#turn{background:#78d77d}
+#modal{display:none;position:fixed;inset:0;z-index:8;background:#0009;align-items:center;justify-content:center;padding:15px}
+.modalPanel{width:min(430px,95vw);max-height:85vh;overflow:auto;background:#202e24;border:2px solid #a1c99b;border-radius:18px;padding:22px;box-shadow:0 15px 60px #0009;text-align:center}
+.modalPanel h2{margin-top:0}
+#modalButtons{display:grid;gap:9px;margin-top:18px}
+#modalButtons button{width:100%}
+#modalText{line-height:1.5;color:#e0e9df}
+#toast{position:fixed;top:85px;left:50%;transform:translateX(-50%);background:#17251eeF;border-radius:10px;padding:10px 16px;z-index:6;display:none}
+#playersList{margin-top:12px;font-size:13px;color:#cbd9ca}
+@media(max-width:700px){
+ #header{flex-direction:column}
+ #stats{max-width:95vw}
+ #controls{bottom:8px}
+ #board{transform-origin:0 0}
+ .box{padding:8px}
+}
 </style>
 </head>
 <body>
@@ -43,8 +65,8 @@ button:hover{filter:brightness(.88)}
 <div id="setup">
  <div class="panel">
   <h1>🌍 GAME OF LIFE</h1>
-  <p>Wybierz liczbe graczy:</p>
-  <select id="playerCount" style="width:100%;padding:12px;border-radius:8px">
+  <p>Liczba graczy:</p>
+  <select id="playerCount">
    <option value="1">1 gracz</option>
    <option value="2">2 graczy</option>
    <option value="3">3 graczy</option>
@@ -56,475 +78,516 @@ button:hover{filter:brightness(.88)}
 </div>
 
 <div id="game">
- <canvas id="gameCanvas"></canvas>
- <div id="topbar">
-  <div class="info"><b id="turnLabel">Teraz tura: Gracz 1</b></div>
-  <div class="info" id="stats"></div>
+ <div id="boardWrap">
+  <div id="board">
+   <svg id="roads" viewBox="0 0 1500 1100"></svg>
+   <div id="tiles"></div>
+   <div id="playerPieces"></div>
+  </div>
  </div>
- <div id="hint">Postac porusza sie automatycznie. Wybierz droge na rozwidleniu.</div>
- <div id="bottom">
-  <button id="turnButton">ZAKONCZ TURE</button>
+
+ <div id="header">
+  <div class="box"><b id="turnLabel">Teraz tura: Gracz 1</b><div id="playersList"></div></div>
+  <div class="box" id="stats"></div>
+ </div>
+
+ <div id="toast"></div>
+
+ <div id="controls">
+  <div id="dice">🎲</div>
+  <button id="roll">RZUC KOSTKA</button>
+  <button id="turn" disabled>ZAKONCZ TURE</button>
  </div>
 </div>
 
-<div id="directionMenu">
- <h2>W ktora strone idziesz?</h2>
- <p>Wybierz droge na rozwidleniu.</p>
- <div id="directions"></div>
- <div id="message"></div>
-</div>
-
-<div id="buildingMenu">
- <h2 id="buildingTitle">Budynek</h2>
- <p id="buildingDescription"></p>
- <div id="buildingActions"></div>
- <button id="closeBuilding">ZAMKNIJ</button>
+<div id="modal">
+ <div class="modalPanel">
+  <h2 id="modalTitle">Wydarzenie</h2>
+  <div id="modalText"></div>
+  <div id="modalButtons"></div>
+ </div>
 </div>
 
 <script>
-const canvas=document.getElementById("gameCanvas");
-const ctx=canvas.getContext("2d");
+const $=id=>document.getElementById(id);
 
-const WORLD={w:2200,h:1600};
-const spacing=320;
-const cols=7,rows=5;
-const nodes=[];
-const edges=[];
-const buildings=[];
+const tileData=[
+ [120,160,"START","start","🚩"],
+ [280,160,"EDUKACJA","education","🎓"],
+ [440,160,"WYDARZENIE","event","⭐"],
+ [600,160,"ROZWIDLENIE","event","↗️"],
+ [760,160,"PRACA","work","💼"],
+ [920,160,"PODATKI","tax","💸"],
+ [1080,160,"MARRY","marry","💍"],
+ [1240,160,"DOM","home","🏠"],
+ [1380,300,"WOLNE","event","✨"],
+ [1240,440,"STUDIA","education","🎓"],
+ [1080,440,"PRACA","work","💼"],
+ [920,440,"DZIECI","event","👶"],
+ [760,440,"PODATKI","tax","💸"],
+ [600,440,"WYDARZENIE","event","⭐"],
+ [440,440,"ROZWIDLENIE","event","↙️"],
+ [280,440,"DOM","home","🏠"],
+ [120,440,"WOLNE","event","✨"],
+ [120,600,"PRACA","work","💼"],
+ [280,600,"MARRY","marry","💍"],
+ [440,600,"PODATKI","tax","💸"],
+ [600,600,"STUDIA","education","🎓"],
+ [760,600,"WYDARZENIE","event","⭐"],
+ [920,600,"PRACA","work","💼"],
+ [1080,600,"DOM","home","🏠"],
+ [1240,600,"PODATKI","tax","💸"],
+ [1380,760,"WYDARZENIE","event","⭐"],
+ [1240,900,"META","finish","🏆"]
+];
+
+// Glowna trasa planszy.
+const mainPath=Array.from({length:tileData.length},(_,i)=>i);
+
+// Dodatkowe odnogi. Kazda laczy sie ponownie z glowna trasa.
+const branches=[
+ {from:3,to:7,ids:[27,28],coords:[[680,300],[900,300]],names:["UNIWERSYTET","STYPENDIUM"]},
+ {from:14,to:17,ids:[29,30],coords:[[440,520],[280,520]],names:["KARIERA","KURS"]},
+ {from:20,to:24,ids:[31,32],coords:[[760,760],[1000,760]],names:["INWESTYCJA","SZANSA"]}
+];
+
+const tiles={};
+tileData.forEach((d,i)=>tiles[i]={id:i,x:d[0],y:d[1],name:d[2],type:d[3],icon:d[4],links:[]});
+
+branches.forEach(branch=>{
+ branch.ids.forEach((id,j)=>{
+  tiles[id]={
+   id,x:branch.coords[j][0],y:branch.coords[j][1],
+   name:branch.names[j],type:"event",icon:"✨",links:[]
+  };
+ });
+});
+
+function connect(a,b){
+ if(!tiles[a].links.includes(b))tiles[a].links.push(b);
+ if(!tiles[b].links.includes(a))tiles[b].links.push(a);
+}
+for(let i=0;i<mainPath.length-1;i++)connect(i,i+1);
+branches.forEach(b=>{
+ connect(b.from,b.ids[0]);
+ connect(b.ids[0],b.ids[1]);
+ connect(b.ids[1],b.to);
+});
+
 let players=[];
 let current=0;
-let lastTime=0;
-let camera={x:0,y:0};
-let running=false;
-let paused=false;
-let directionNode=null;
-let moveTarget=null;
-let moveSpeed=190;
+let moving=false;
+let remaining=0;
+let previous=null;
+let currentNode=0;
+let chosenNext=null;
+let waitingFork=false;
+let awaitingEvent=false;
+let rolling=false;
+let gameStarted=false;
+let animationId=null;
 
-const colors=["#ff5555","#55baff","#ffd34d","#c17aff"];
+const playerColors=["#ff5555","#55baff","#ffd34d","#c17aff"];
 
-function resize(){
- canvas.width=innerWidth*devicePixelRatio;
- canvas.height=innerHeight*devicePixelRatio;
- ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-}
-addEventListener("resize",resize);
-resize();
-
-function nodeId(x,y){return y*cols+x}
-function getNode(x,y){return nodes[nodeId(x,y)]}
-
-function createMap(){
- nodes.length=0;edges.length=0;buildings.length=0;
-
- for(let y=0;y<rows;y++){
-  for(let x=0;x<cols;x++){
-   nodes.push({id:nodeId(x,y),x:180+x*spacing,y:180+y*spacing,links:[]});
-  }
- }
-
- // Polaczenia drog. Niektore ulice sa przerwane,
- // dzieki czemu powstaja rozne trasy i rozwidlenia.
- const blocked=[
-  [2,0,3,0],[4,1,4,2],[1,2,2,2],
-  [5,2,5,3],[2,3,3,3],[0,3,0,4]
- ];
-
- function isBlocked(x,y,nx,ny){
-  return blocked.some(b=>
-   (b[0]===x&&b[1]===y&&b[2]===nx&&b[3]===ny)||
-   (b[2]===x&&b[3]===y&&b[0]===nx&&b[1]===ny)
-  );
- }
-
- for(let y=0;y<rows;y++){
-  for(let x=0;x<cols;x++){
-   const a=getNode(x,y);
-   [[x+1,y],[x,y+1]].forEach(([nx,ny])=>{
-    if(nx>=cols||ny>=rows||isBlocked(x,y,nx,ny))return;
-    const b=getNode(nx,ny);
-    a.links.push(b);b.links.push(a);
-    edges.push([a,b]);
-   });
-  }
- }
-
- const types=[
-  ["Szkola podstawowa","szkola",0,0],
-  ["Uniwersytet","uniwersytet",5,0],
-  ["Kosciol","kosciol",2,1],
-  ["Urzad pracy","praca",6,2],
-  ["Centrum biznesowe","biznes",3,2],
-  ["Sklep","sklep",1,3],
-  ["Szpital","szpital",5,4],
-  ["Dom","dom",2,4]
- ];
-
- types.forEach(([name,type,x,y])=>{
-  buildings.push({
-   name,type,
-   x:180+x*spacing+85,
-   y:180+y*spacing-65,
-   w:110,h:85
-  });
- });
-}
-
-function createPlayers(){
- const count=Number(document.getElementById("playerCount").value);
- players=[];
- for(let i=0;i<count;i++){
-  const name=document.getElementById("name"+i).value.trim()||"Gracz "+(i+1);
-  players.push({
-   name,color:colors[i],
-   x:getNode(0,0).x,y:getNode(0,0).y,
-   previous:null,target:null,
-   age:18,education:"Podstawowe",
-   money:1000,job:"Brak pracy",
-   salary:0,tax:0,turns:0,
-   universityTurns:0,graduated:false
-  });
- }
-}
-
-function showNameInputs(){
- const count=Number(document.getElementById("playerCount").value);
- const holder=document.getElementById("nameFields");
- holder.innerHTML="";
+function showNames(){
+ const count=Number($("playerCount").value);
+ $("nameFields").innerHTML="";
  for(let i=0;i<count;i++){
   const input=document.createElement("input");
   input.id="name"+i;
   input.placeholder="Nazwa gracza "+(i+1);
-  holder.appendChild(input);
+  $("nameFields").appendChild(input);
  }
 }
-document.getElementById("playerCount").addEventListener("change",showNameInputs);
-showNameInputs();
+$("playerCount").onchange=showNames;
+showNames();
 
-document.getElementById("start").onclick=()=>{
- createMap();
- createPlayers();
- document.getElementById("setup").style.display="none";
- document.getElementById("game").style.display="block";
- running=true;
- updateUI();
- showChoicesIfNeeded(true);
- requestAnimationFrame(loop);
-};
+function createPlayers(){
+ players=[];
+ const count=Number($("playerCount").value);
+ for(let i=0;i<count;i++){
+  players.push({
+   name:$("name"+i).value.trim()||"Gracz "+(i+1),
+   color:playerColors[i],
+   tile:0,
+   money:1000,
+   age:18,
+   job:null,
+   salary:0,
+   education:"Podstawowe",
+   married:false,
+   children:0,
+   turns:0,
+   graduated:false
+  });
+ }
+}
+
+function buildBoard(){
+ $("tiles").innerHTML="";
+ $("playerPieces").innerHTML="";
+ const svg=$("roads");
+ svg.innerHTML="";
+
+ const ns="http://www.w3.org/2000/svg";
+ const allEdges=[];
+ Object.values(tiles).forEach(t=>{
+  t.links.forEach(id=>{
+   if(t.id<id)allEdges.push([t,tiles[id]]);
+  });
+ });
+
+ allEdges.forEach(([a,b])=>{
+  const line=document.createElementNS(ns,"line");
+  line.setAttribute("x1",a.x);
+  line.setAttribute("y1",a.y);
+  line.setAttribute("x2",b.x);
+  line.setAttribute("y2",b.y);
+  line.setAttribute("stroke","#e5dfc9");
+  line.setAttribute("stroke-width","18");
+  line.setAttribute("stroke-linecap","round");
+  svg.appendChild(line);
+
+  const inner=document.createElementNS(ns,"line");
+  inner.setAttribute("x1",a.x);
+  inner.setAttribute("y1",a.y);
+  inner.setAttribute("x2",b.x);
+  inner.setAttribute("y2",b.y);
+  inner.setAttribute("stroke","#a3a18d");
+  inner.setAttribute("stroke-width","3");
+  inner.setAttribute("stroke-dasharray","9 9");
+  svg.appendChild(inner);
+ });
+
+ Object.values(tiles).forEach(t=>{
+  const el=document.createElement("div");
+  el.className="tile "+t.type;
+  el.style.left=t.x+"px";
+  el.style.top=t.y+"px";
+  el.innerHTML="<b>"+t.icon+"</b>"+t.name;
+  $("tiles").appendChild(el);
+ });
+
+ players.forEach((p,i)=>{
+  const el=document.createElement("div");
+  el.className="player";
+  el.id="piece"+i;
+  el.style.background=p.color;
+  $("playerPieces").appendChild(el);
+ });
+}
+
+function updatePiece(i){
+ const p=players[i];
+ const t=tiles[p.tile];
+ const el=$("piece"+i);
+ const offset=i*8-((players.length-1)*4);
+ el.style.left=(t.x+offset)+"px";
+ el.style.top=(t.y+offset)+"px";
+}
 
 function updateUI(){
  const p=players[current];
- document.getElementById("turnLabel").textContent="Teraz tura: "+p.name;
- document.getElementById("stats").innerHTML=`
+ $("turnLabel").textContent="Teraz tura: "+p.name;
+ $("stats").innerHTML=`
  <span class="stat">Wiek: ${p.age}</span>
  <span class="stat">Edukacja: ${p.education}</span>
- <span class="stat">Praca: ${p.job}</span>
- <span class="stat green">Zarobki: ${p.salary}$</span>
- <span class="stat red">Podatki: ${p.tax}$</span>
- <span class="stat">Pieniadze: ${p.money}$</span>`;
+ <span class="stat">Praca: ${p.job||"Brak pracy"}</span>
+ <span class="stat green">Pensja: ${p.salary}$</span>
+ <span class="stat">Pieniadze: ${p.money}$</span>
+ <span class="stat red">Podatki: ${p.tax||0}$</span>
+ <span class="stat">Stan cywilny: ${p.married?"Malzenstwo":"Singiel"}</span>`;
+ $("playersList").textContent=players.map((x,i)=>
+  (i+1)+". "+x.name+"  "+x.money+"$"
+ ).join("  |  ");
 }
 
-function getCurrentNode(p){
- return nodes.reduce((best,n)=>{
-  const d=Math.hypot(n.x-p.x,n.y-p.y);
-  return d<best.d?{node:n,d}:best;
- },{node:null,d:Infinity}).node;
+function showToast(message){
+ $("toast").textContent=message;
+ $("toast").style.display="block";
+ setTimeout(()=>$("toast").style.display="none",2200);
 }
 
-function directionLabel(from,to){
- if(!from)return "Idz w kierunku "+(to.x>from?.x?"prawo":"droga");
-
- const dx=to.x-from.x,dy=to.y-from.y;
- if(!from.previous){
-  if(dx>0)return "➡️ W prawo";
-  if(dx<0)return "⬅️ W lewo";
-  if(dy>0)return "⬇️ W dol";
-  return "⬆️ W gore";
- }
-
- const inX=from.x-from.previous.x;
- const inY=from.y-from.previous.y;
- const cross=inX*dy-inY*dx;
- const dot=inX*dx+inY*dy;
-
- if(dot<0)return "↩️ Zawroc";
- if(cross>0)return "⬅️ W lewo";
- if(cross<0)return "➡️ W prawo";
- return "⬆️ Prosto";
+function showModal(title,text,buttons){
+ $("modalTitle").textContent=title;
+ $("modalText").textContent=text;
+ const holder=$("modalButtons");
+ holder.innerHTML="";
+ buttons.forEach(item=>{
+  const b=document.createElement("button");
+  b.textContent=item.label;
+  b.onclick=item.action;
+  holder.appendChild(b);
+ });
+ $("modal").style.display="flex";
 }
 
-function showChoicesIfNeeded(first=false){
+function closeModal(){
+ $("modal").style.display="none";
+}
+
+function finishMovement(){
+ moving=false;
+ waitingFork=false;
+ chosenNext=null;
  const p=players[current];
- const node=getCurrentNode(p);
- if(!node)return;
+ const t=tiles[p.tile];
+ updatePiece(current);
+ updateUI();
+ landOnTile(t);
+}
 
- const options=node.links.filter(n=>n!==p.previous);
- if(options.length===0){
-  if(p.previous)options.push(p.previous);
-  else return;
+function landOnTile(t){
+ awaitingEvent=true;
+ const p=players[current];
+ let title=t.name;
+ let description="";
+
+ if(t.type==="start"){
+  description="Rozpoczynasz swoja droge przez zycie!";
+ }else if(t.type==="work"){
+  description="Czas znalezc prace lub zmienic zawod.";
+  showModal("💼 PRACA",description,[
+   {label:"Pomocnik: 100$ / ture",action:()=>setJob("Pomocnik",100)},
+   {label:"Sprzedawca: 180$ / ture",action:()=>setJob("Sprzedawca",180)},
+   {label:"Pracownik biurowy: 250$ / ture",action:()=>setJob("Pracownik biurowy",250)},
+   ...(p.graduated?[
+    {label:"Programista: 500$ / ture",action:()=>setJob("Programista",500)},
+    {label:"Lekarz: 600$ / ture",action:()=>setJob("Lekarz",600)},
+    {label:"Inzynier: 450$ / ture",action:()=>setJob("Inzynier",450)}
+   ]:[]),
+   {label:"Nie podejmuje pracy",action:()=>completeEvent()}
+  ]);
+  return;
+ }else if(t.type==="tax"){
+  const amount=150;
+  p.money-=amount;
+  p.tax=amount;
+  description="Placisz "+amount+"$ podatku.";
+ }else if(t.type==="marry"){
+  showModal("💍 MARRY","Nadszedl czas na decyzje dotyczaca malzenstwa.",[
+   {label:"Wez slub",action:()=>{
+    if(!p.married){p.married=true;showToast("Gracz zawarl malzenstwo!");}
+    else showToast("Jestes juz w malzenstwie.");
+    completeEvent();
+   }},
+   {label:"Pomin",action:completeEvent}
+  ]);
+  return;
+ }else if(t.type==="education"){
+  showModal("🎓 EDUKACJA","Wybierz swoja droge edukacji.",[
+   {label:"Rozpocznij studia",action:()=>{
+    if(p.graduated){showToast("Masz juz wyzsze wyksztalcenie.");}
+    else{
+     p.education="Student";
+     p.study=(p.study||0)+1;
+     if(p.study>=3){p.graduated=true;p.education="Wyzsze";}
+     showToast("Postep studiow: "+Math.min(p.study,3)+"/3");
+    }
+    completeEvent();
+   }},
+   {label:"Pomin studia",action:()=>{
+    p.education="Srednie";
+    completeEvent();
+   }}
+  ]);
+  return;
+ }else if(t.name==="DZIECI"){
+  showModal("👶 RODZINA","Mozesz powiekszyc rodzine.",[
+   {label:"Powitaj dziecko",action:()=>{
+    p.children++;
+    showToast("W rodzinie pojawilo sie dziecko!");
+    completeEvent();
+   }},
+   {label:"Pomin",action:completeEvent}
+  ]);
+  return;
+ }else if(t.name==="STYPENDIUM"){
+  p.money+=200;
+  description="Otrzymujesz stypendium: +200$.";
+ }else if(t.name==="KARIERA"){
+  description="Zdobywasz doswiadczenie zawodowe. Twoja pensja wzrasta o 50$.";
+  if(p.job){p.salary+=50;}
+ }else if(t.name==="KURS"){
+  p.education="Kurs zawodowy";
+  description="Ukonczyles kurs zawodowy.";
+ }else if(t.name==="INWESTYCJA"){
+  description="Mozesz zainwestowac 200$.";
+  showModal("📈 INWESTYCJA",description,[
+   {label:"Zainwestuj 200$",action:()=>{
+    if(p.money>=200){p.money-=200;p.investment=(p.investment||0)+1;showToast("Inwestycja wykonana.");}
+    else showToast("Nie masz wystarczajaco pieniedzy.");
+    completeEvent();
+   }},
+   {label:"Pomin",action:completeEvent}
+  ]);
+  return;
+ }else if(t.name==="SZANSA"){
+  const amount=Math.random()<.5?150:-100;
+  p.money+=amount;
+  description=amount>0?"Szczescie! Otrzymujesz 150$.":"Nieprzewidziany wydatek: tracisz 100$.";
+ }else if(t.type==="home"){
+  description="Mozesz odpoczac we wlasnym domu.";
+ }else if(t.type==="finish"){
+  description="Dotarles do mety! Gratulacje!";
+  showToast(p.name+" dotarl do mety!");
+ }else{
+  const events=[
+   ["Otrzymujesz prezent: +100$.",100],
+   ["Nieplanowany wydatek: -100$.",-100],
+   ["Premia za dobre wyniki: +150$. ",150],
+   ["Pomagasz znajomemu: -50$.",-50]
+  ];
+  const e=events[Math.floor(Math.random()*events.length)];
+  p.money+=e[1];
+  description=e[0];
  }
+ showModal(title,description,[
+  {label:"DALEJ",action:completeEvent}
+ ]);
+}
 
- // Na zwyklej drodze postac idzie sama.
- // Menu pokazuje sie, gdy istnieje wybor kilku tras.
- if(options.length===1){
-  startMoving(options[0]);
+function setJob(job,salary){
+ const p=players[current];
+ p.job=job;p.salary=salary;
+ showToast("Nowa praca: "+job);
+ completeEvent();
+}
+
+function completeEvent(){
+ closeModal();
+ awaitingEvent=false;
+ $("turn").disabled=false;
+ $("roll").disabled=true;
+ updateUI();
+}
+
+function optionsFromCurrent(){
+ const p=players[current];
+ const t=tiles[p.tile];
+ return t.links.filter(id=>id!==p.previous);
+}
+
+function moveOneStep(){
+ if(remaining<=0){finishMovement();return;}
+ const p=players[current];
+ const options=optionsFromCurrent();
+
+ if(options.length===0){
+  remaining=0;
+  finishMovement();
   return;
  }
 
- directionNode=node;
- paused=true;
- const menu=document.getElementById("directionMenu");
- const holder=document.getElementById("directions");
- holder.innerHTML="";
-
- options.forEach(next=>{
-  const button=document.createElement("button");
-  button.className="direction";
-  button.textContent=directionLabel(node,next);
-  button.onclick=()=>{
-   menu.style.display="none";
-   paused=false;
-   startMoving(next);
-  };
-  holder.appendChild(button);
- });
-
- document.getElementById("message").textContent="Dostepne drogi: "+options.length;
- menu.style.display="block";
-}
-
-function startMoving(target){
- const p=players[current];
- p.previous=getCurrentNode(p);
- p.target=target;
- moveTarget=target;
- paused=false;
-}
-
-function updateMovement(dt){
- if(!running||paused)return;
- const p=players[current];
- if(!p.target)return;
-
- const dx=p.target.x-p.x;
- const dy=p.target.y-p.y;
- const distance=Math.hypot(dx,dy);
- const step=moveSpeed*dt;
-
- if(distance<=step){
-  p.x=p.target.x;p.y=p.target.y;
-  p.target=null;
-  moveTarget=null;
-  showChoicesIfNeeded();
- }else{
-  p.x+=dx/distance*step;
-  p.y+=dy/distance*step;
- }
-}
-
-function drawMap(){
- ctx.fillStyle="#80ad70";
- ctx.fillRect(0,0,WORLD.w,WORLD.h);
-
- // Parki i zielone tereny
- ctx.fillStyle="#6d9d61";
- for(let i=0;i<9;i++){
-  const x=100+(i%3)*650;
-  const y=100+Math.floor(i/3)*520;
-  ctx.fillRect(x,y,180,130);
+ if(options.length>1){
+  showFork(options);
+  return;
  }
 
- // Drogi
- ctx.lineCap="round";
- ctx.strokeStyle="#b9b9ae";
- ctx.lineWidth=82;
- edges.forEach(([a,b])=>{
-  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
- });
- ctx.strokeStyle="#e9e3ca";
- ctx.lineWidth=3;
- ctx.setLineDash([18,20]);
- edges.forEach(([a,b])=>{
-  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
- });
- ctx.setLineDash([]);
-
- // Budynki
- buildings.forEach(b=>{
-  ctx.fillStyle="#3b493d";
-  ctx.fillRect(b.x+5,b.y+7,b.w,b.h);
-  const palette={
-   szkola:"#e4b85d",uniwersytet:"#8e83c9",
-   kosciol:"#d9d5c5",praca:"#4e9a9a",
-   biznes:"#6688b9",sklep:"#d47e55",
-   szpital:"#e5e5e5",dom:"#b77e61"
-  };
-  ctx.fillStyle=palette[b.type]||"#aaa";
-  ctx.fillRect(b.x,b.y,b.w,b.h);
-  ctx.fillStyle="#26352b";
-  ctx.fillRect(b.x+12,b.y+15,20,20);
-  ctx.fillRect(b.x+75,b.y+15,20,20);
-  ctx.fillStyle="#fff";
-  ctx.font="bold 13px Arial";
-  ctx.textAlign="center";
-  ctx.fillText(b.name,b.x+b.w/2,b.y+b.h+18);
- });
-
- // Drzewa
- for(let i=0;i<35;i++){
-  const x=80+(i*197)%2050;
-  const y=70+(i*283)%1450;
-  const nearRoad=edges.some(([a,b])=>{
-   const dx=b.x-a.x,dy=b.y-a.y;
-   const t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy)));
-   return Math.hypot(x-(a.x+t*dx),y-(a.y+t*dy))<65;
-  });
-  if(nearRoad)continue;
-  ctx.fillStyle="#315b38";
-  ctx.beginPath();ctx.arc(x,y,23,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#4c814b";
-  ctx.beginPath();ctx.arc(x-5,y-7,16,0,Math.PI*2);ctx.fill();
- }
+ moveTo(options[0]);
 }
 
-function drawPlayers(){
- players.forEach((p,i)=>{
-  ctx.fillStyle="#0006";
-  ctx.beginPath();ctx.ellipse(p.x,p.y+15,16,7,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=p.color;
-  ctx.beginPath();ctx.arc(p.x,p.y,16,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();
-  ctx.fillStyle="#fff";ctx.font="bold 12px Arial";
-  ctx.textAlign="center";
-  ctx.fillText(p.name,p.x,p.y-25);
- });
+function showFork(options){
+ waitingFork=true;
+ moving=false;
+ showModal("🛤️ ROZWIDLENIE","W ktora strone chcesz isc?",options.map(id=>({
+  label:tiles[id].icon+" "+tiles[id].name,
+  action:()=>{
+   closeModal();
+   waitingFork=false;
+   moveTo(id);
+  }
+ })));
 }
 
-function loop(time){
- if(!running)return;
- const dt=Math.min((time-lastTime)/1000||0,0.04);
- lastTime=time;
- updateMovement(dt);
-
+function moveTo(id){
  const p=players[current];
- const w=innerWidth,h=innerHeight;
- const targetX=p.x-w/2,targetY=p.y-h/2;
- camera.x+=(targetX-camera.x)*Math.min(1,dt*5);
- camera.y+=(targetY-camera.y)*Math.min(1,dt*5);
- camera.x=Math.max(0,Math.min(WORLD.w-w,camera.x));
- camera.y=Math.max(0,Math.min(WORLD.h-h,camera.y));
+ p.previous=p.tile;
+ p.tile=id;
+ remaining--;
+ moving=true;
+ const target=tiles[id];
+ const start=tiles[p.previous];
+ const duration=420;
+ const started=performance.now();
 
- ctx.clearRect(0,0,w,h);
- ctx.save();
- ctx.translate(-camera.x,-camera.y);
- drawMap();
- drawPlayers();
- ctx.restore();
+ function animate(now){
+  if(!gameStarted)return;
+  const progress=Math.min(1,(now-started)/duration);
+  const x=start.x+(target.x-start.x)*progress;
+  const y=start.y+(target.y-start.y)*progress;
+  const offset=current*8-((players.length-1)*4);
+  $("piece"+current).style.left=(x+offset)+"px";
+  $("piece"+current).style.top=(y+offset)+"px";
 
- requestAnimationFrame(loop);
+  if(progress<1){
+   animationId=requestAnimationFrame(animate);
+  }else{
+   moving=false;
+   if(remaining>0)moveOneStep();
+   else finishMovement();
+  }
+ }
+ animationId=requestAnimationFrame(animate);
+}
+
+function rollDice(){
+ if(rolling||moving||awaitingEvent||waitingFork)return;
+ rolling=true;
+ $("roll").disabled=true;
+ $("turn").disabled=true;
+ const p=players[current];
+
+ const result=1+Math.floor(Math.random()*6);
+ let spins=0;
+ const interval=setInterval(()=>{
+  $("dice").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][Math.floor(Math.random()*6)];
+  spins++;
+  if(spins>=9){
+   clearInterval(interval);
+   $("dice").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][result-1];
+   rolling=false;
+   remaining=result;
+   showToast(p.name+" wyrzuca "+result+"!");
+   setTimeout(moveOneStep,350);
+  }
+ },80);
 }
 
 function endTurn(){
- if(paused)return;
+ if(moving||awaitingEvent||waitingFork||rolling)return;
  const p=players[current];
- if(p.target){
-  alert("Poczekaj, az postac dotrze do wybranego miejsca.");
-  return;
- }
-
  p.turns++;
- p.age+=1;
- p.money+=p.salary;
- p.tax=Math.round(p.salary*0.2);
- p.money-=p.tax;
+ p.age++;
 
- if(p.turns%5===0&&p.age<18)p.age++;
+ // Wynagrodzenie tylko dla osoby, ktora pracuje.
+ if(p.job&&p.salary>0){
+  p.money+=p.salary;
+  showToast(p.name+" otrzymuje pensje: +"+p.salary+"$");
+ }
  current=(current+1)%players.length;
+ $("roll").disabled=false;
+ $("turn").disabled=true;
+ $("dice").textContent="🎲";
  updateUI();
- showChoicesIfNeeded(true);
 }
-document.getElementById("turnButton").onclick=endTurn;
 
-function openBuilding(b){
- paused=true;
- document.getElementById("buildingTitle").textContent=b.name;
- const desc=document.getElementById("buildingDescription");
- const actions=document.getElementById("buildingActions");
- actions.innerHTML="";
+$("roll").onclick=rollDice;
+$("turn").onclick=endTurn;
 
- function action(label,fn){
-  const btn=document.createElement("button");
-  btn.textContent=label;
-  btn.onclick=()=>{fn();updateUI();};
-  actions.appendChild(btn);
- }
-
- const p=players[current];
- if(b.type==="szkola"){
-  desc.textContent="Tutaj mozesz zdobywac wyksztalcenie.";
-  action("Ucz sie",()=>{
-   p.education="Szkola podstawowa";
-   alert("Rozpoczales nauke!");
-  });
- }else if(b.type==="uniwersytet"){
-  desc.textContent="Studia sa opcjonalne i moga odblokowac lepiej platne zawody.";
-  if(!p.graduated){
-   action("Rozpocznij studia",()=>{
-    p.universityTurns++;
-    p.education="Student";
-    if(p.universityTurns>=3){
-     p.graduated=true;p.education="Wyksztalcenie wyzsze";
-     alert("Ukonczyles studia!");
-    }else alert("Postep studiow: "+p.universityTurns+"/3");
-   });
-  }else desc.textContent="Masz juz ukonczone studia.";
- }else if(b.type==="praca"){
-  desc.textContent="Wybierz dostepna prace.";
-  action("Pomocnik: 100$ / ture",()=>{p.job="Pomocnik";p.salary=100;});
-  action("Sprzedawca: 180$ / ture",()=>{p.job="Sprzedawca";p.salary=180;});
-  action("Pracownik biurowy: 250$ / ture",()=>{p.job="Pracownik biurowy";p.salary=250;});
-  if(p.graduated){
-   action("Programista: 500$ / ture",()=>{p.job="Programista";p.salary=500;});
-   action("Lekarz: 600$ / ture",()=>{p.job="Lekarz";p.salary=600;});
-   action("Inzynier: 450$ / ture",()=>{p.job="Inzynier";p.salary=450;});
-  }
- }else if(b.type==="sklep"){
-  desc.textContent="Mozesz kupic podstawowe przedmioty.";
-  action("Kup jedzenie: 50$",()=>{
-   if(p.money>=50)p.money-=50;else alert("Za malo pieniedzy.");
-  });
- }else if(b.type==="kosciol"){
-  desc.textContent="Miejsce odpoczynku.";
-  action("Odpocznij",()=>alert("Odpoczales."));
- }else if(b.type==="szpital"){
-  desc.textContent="Szpital miejski.";
-  action("Odwiedz szpital",()=>alert("Wizyta zakonczona."));
- }else{
-  desc.textContent="Twoje miejsce zamieszkania.";
-  action("Odpocznij w domu",()=>alert("Odpoczales w domu."));
- }
- document.getElementById("buildingMenu").style.display="block";
-}
-document.getElementById("closeBuilding").onclick=()=>{
- document.getElementById("buildingMenu").style.display="none";
- paused=false;
+$("start").onclick=()=>{
+ createPlayers();
+ buildBoard();
+ players.forEach((p,i)=>updatePiece(i));
+ $("setup").style.display="none";
+ $("game").style.display="block";
+ gameStarted=true;
+ current=0;
+ updateUI();
+ $("roll").disabled=false;
+ $("turn").disabled=true;
 };
 
-function tryBuilding(){
- const p=players[current];
- const b=buildings.find(b=>
-  Math.hypot(p.x-(b.x+b.w/2),p.y-(b.y+b.h/2))<145
- );
- if(b)openBuilding(b);
- else alert("Podejdz blizej do budynku, wybierajac droge na rozwidleniu.");
-}
-
-// Budynki mozna otwierac przez klikniecie na ich obszar.
-canvas.addEventListener("click",e=>{
- const wx=e.clientX+camera.x,wy=e.clientY+camera.y;
- const b=buildings.find(b=>wx>=b.x-25&&wx<=b.x+b.w+25&&wy>=b.y-25&&wy<=b.y+b.h+35);
- if(b)openBuilding(b);
-});
 </script>
 </body>
 </html>
