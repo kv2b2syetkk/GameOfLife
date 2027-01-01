@@ -2,79 +2,838 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Game Of Life</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Of Life</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #171717;
+    color: white;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 17px;
+    background: #eeeeee;
+    color: #171717;
+    font-weight: bold;
+}
+
+button:hover {
+    filter: brightness(.85);
+}
+
+.hidden {
+    display: none !important;
+}
+
+#setup {
+    max-width: 500px;
+    margin: 50px auto;
+    padding: 25px;
+    background: #252525;
+    border-radius: 15px;
+}
+
+h1 {
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 7px 0;
+    border-radius: 7px;
+    border: 1px solid #555;
+    background: #171717;
+    color: white;
+}
+
+#game {
+    display: none;
+    height: 100vh;
+}
+
+.topbar {
+    height: 65px;
+    background: #242424;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    position: relative;
+    z-index: 5;
+    gap: 10px;
+}
+
+#turnInfo {
+    font-size: 19px;
+    font-weight: bold;
+}
+
+#boardViewport {
+    height: calc(100vh - 65px);
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    background-color: #202820;
+    background-image:
+        linear-gradient(#ffffff0b 1px, transparent 1px),
+        linear-gradient(90deg, #ffffff0b 1px, transparent 1px);
+    background-size: 45px 45px;
+}
+
+#board {
+    position: absolute;
+    width: 900px;
+    height: 675px;
+    display: grid;
+    grid-template-columns: repeat(20, 45px);
+    grid-template-rows: repeat(15, 45px);
+    gap: 0;
+    left: 0;
+    top: 0;
+    transition: transform 1s ease-in-out;
+    transform-origin: 0 0;
+}
+
+.cell {
+    width: 43px;
+    height: 43px;
+    margin: 1px;
+    border: 1px solid #ffffff44;
+    background: #47764a;
+    border-radius: 5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 10px;
+    position: relative;
+}
+
+.cell.special {
+    background: #765d35;
+}
+
+.cell.school {
+    background: #3269a5;
+}
+
+.cell.university {
+    background: #7546a4;
+}
+
+.cell.work {
+    background: #397c49;
+}
+
+.cell.church {
+    background: #777777;
+}
+
+.cell.house {
+    background: #986d42;
+}
+
+.playerToken {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    border: 2px solid white;
+    z-index: 2;
+}
+
+.panel {
+    position: absolute;
+    z-index: 4;
+    right: 12px;
+    top: 78px;
+    width: 245px;
+    max-height: calc(100vh - 95px);
+    overflow-y: auto;
+    background: #252525ee;
+    border: 1px solid #555;
+    padding: 13px;
+    border-radius: 12px;
+}
+
+.panel h3 {
+    margin: 4px 0 12px;
+}
+
+.info {
+    padding: 8px;
+    background: #333;
+    margin-bottom: 6px;
+    border-radius: 6px;
+}
+
+.green {
+    color: #52e878;
+}
+
+.red {
+    color: #ff5555;
+}
+
+.white {
+    color: white;
+}
+
+#eventBox {
+    position: absolute;
+    z-index: 8;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #252525;
+    border: 1px solid #777;
+    padding: 15px;
+    width: min(440px, 90%);
+    border-radius: 12px;
+    text-align: center;
+}
+
+#eventBox p {
+    line-height: 1.5;
+}
+
+#diceResult {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+#playersList {
+    display: grid;
+    gap: 7px;
+}
+</style>
 </head>
+
 <body>
 
-    <div id="startScreen" class="screen">
-        <div class="start-box">
-            <div class="logo">GAME OF LIFE</div>
-            <p class="subtitle">Twoja historia. Twoje decyzje.</p>
+<div id="setup">
+    <h1>GAME OF LIFE</h1>
+    <p>Wybierz liczbe graczy:</p>
 
-            <h2>Wybierz liczbe graczy</h2>
-            <select id="playerCount">
-                <option value="1">1 gracz</option>
-                <option value="2">2 graczy</option>
-                <option value="3">3 graczy</option>
-                <option value="4">4 graczy</option>
-            </select>
+    <select id="playerCount" onchange="createInputs()">
+        <option value="1">1 gracz</option>
+        <option value="2">2 graczy</option>
+        <option value="3">3 graczy</option>
+        <option value="4">4 graczy</option>
+    </select>
 
-            <div id="playerNames"></div>
+    <div id="nameInputs"></div>
 
-            <button id="startButton" class="main-button">
-                ROZPOCZNIJ GRE
+    <button onclick="startGame()">ROZPOCZNIJ GRE</button>
+</div>
+
+<div id="game">
+
+    <div class="topbar">
+        <strong>GAME OF LIFE</strong>
+        <div id="turnInfo">Teraz tura: -</div>
+        <button onclick="nextTurn()">ZAKONCZ TURE</button>
+    </div>
+
+    <div id="boardViewport">
+        <div id="board"></div>
+
+        <div class="panel">
+            <h3>INFORMACJE</h3>
+
+            <div id="playerInfo"></div>
+
+            <hr>
+
+            <h3>GRACZE</h3>
+            <div id="playersList"></div>
+
+            <hr>
+
+            <div id="diceResult">🎲 -</div>
+            <button onclick="rollDice()" id="rollButton">
+                RZUC KOSTKA
             </button>
         </div>
-    </div>
 
-    <div id="gameScreen" class="hidden">
-        <header class="topbar">
-            <div class="small-logo">GAME OF LIFE</div>
-            <div id="turnInfo">TERAZ TURA: GRACZ 1</div>
-        </header>
-
-        <main class="game-layout">
-
-            <aside class="sidebar">
-                <h2>GRACZE</h2>
-                <div id="playersPanel"></div>
-
-                <div class="dice-box">
-                    <div id="dice">🎲</div>
-                    <button id="rollButton" class="main-button">
-                        RZUC KOSTKA
-                    </button>
-                </div>
-
-                <div class="legend">
-                    <h3>LEGENDA</h3>
-                    <p><span class="dot red"></span> Podatki</p>
-                    <p><span class="dot green"></span> Zarabianie</p>
-                    <p><span class="dot white"></span> Pozostale pola</p>
-                </div>
-            </aside>
-
-            <section class="board-section">
-                <div class="board-heading">
-                    <h2>PLANSZA</h2>
-                    <span>300 POL</span>
-                </div>
-                <div id="board" class="board"></div>
-            </section>
-
-        </main>
-    </div>
-
-    <div id="modal" class="modal hidden">
-        <div class="modal-box">
-            <button id="closeModal" class="close-button">×</button>
-            <div id="modalContent"></div>
+        <div id="eventBox" class="hidden">
+            <h3 id="eventTitle"></h3>
+            <p id="eventDescription"></p>
+            <div id="eventButtons"></div>
         </div>
     </div>
+</div>
 
-    <script src="script.js"></script>
+<script>
+const TOTAL_CELLS = 300;
+
+const COLORS = [
+    "#ff5555",
+    "#55aaff",
+    "#55dd77",
+    "#e8c34a"
+];
+
+let players = [];
+let currentPlayer = 0;
+let round = 1;
+let moving = false;
+let hasRolled = false;
+let pendingEvent = null;
+
+const cellTypes = {
+    0: "START",
+    10: "SCHOOL",
+    25: "NORMAL",
+    40: "SCHOOL",
+    55: "NORMAL",
+    70: "CHURCH",
+    85: "WORK",
+    100: "UNIVERSITY",
+    115: "NORMAL",
+    130: "HOUSE",
+    145: "WORK",
+    160: "NORMAL",
+    175: "CHURCH",
+    190: "WORK",
+    205: "UNIVERSITY",
+    220: "HOUSE",
+    235: "WORK",
+    250: "NORMAL",
+    265: "CHURCH",
+    280: "WORK",
+    299: "FINISH"
+};
+
+function createInputs() {
+    const count = Number(
+        document.getElementById("playerCount").value
+    );
+
+    const container = document.getElementById("nameInputs");
+    container.innerHTML = "";
+
+    for (let i = 0; i < count; i++) {
+        container.innerHTML += `
+            <input id="name${i}"
+            placeholder="Nazwa gracza ${i + 1}"
+            value="Gracz ${i + 1}">
+        `;
+    }
+}
+
+createInputs();
+
+function startGame() {
+    const count = Number(
+        document.getElementById("playerCount").value
+    );
+
+    players = [];
+
+    for (let i = 0; i < count; i++) {
+        const name = document.getElementById("name" + i).value.trim();
+
+        players.push({
+            name: name || "Gracz " + (i + 1),
+            age: 7,
+            position: 0,
+            money: 1000,
+            happiness: 50,
+            job: "Brak pracy",
+            salary: 0,
+            education: "Szkola podstawowa",
+            schoolCompleted: false,
+            universityCompleted: false,
+            studying: false,
+            house: "Brak",
+            tax: 0,
+            turns: 0,
+            finished: false
+        });
+    }
+
+    document.getElementById("setup").style.display = "none";
+    document.getElementById("game").style.display = "block";
+
+    createBoard();
+    updateUI();
+    focusCamera();
+}
+
+function createBoard() {
+    const board = document.getElementById("board");
+    board.innerHTML = "";
+
+    for (let i = 0; i < TOTAL_CELLS; i++) {
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        cell.id = "cell" + i;
+
+        const type = cellTypes[i] || "NORMAL";
+
+        if (type === "SCHOOL") cell.classList.add("school");
+        if (type === "UNIVERSITY") cell.classList.add("university");
+        if (type === "WORK") cell.classList.add("work");
+        if (type === "CHURCH") cell.classList.add("church");
+        if (type === "HOUSE") cell.classList.add("house");
+
+        const icons = {
+            START: "START",
+            SCHOOL: "🏫",
+            UNIVERSITY: "🎓",
+            WORK: "💼",
+            CHURCH: "⛪",
+            HOUSE: "🏠",
+            FINISH: "🏁",
+            NORMAL: ""
+        };
+
+        cell.textContent = icons[type] || "";
+
+        board.appendChild(cell);
+    }
+
+    renderTokens();
+}
+
+function renderTokens() {
+    document.querySelectorAll(".playerToken").forEach(el => el.remove());
+
+    players.forEach(player => {
+        const cell = document.getElementById("cell" + player.position);
+        if (!cell) return;
+
+        const token = document.createElement("div");
+        token.className = "playerToken";
+        token.style.background = COLORS[players.indexOf(player)];
+
+        cell.appendChild(token);
+    });
+}
+
+function focusCamera() {
+    const player = players[currentPlayer];
+    const cell = document.getElementById("cell" + player.position);
+    const viewport = document.getElementById("boardViewport");
+    const board = document.getElementById("board");
+
+    if (!cell) return;
+
+    const x = cell.offsetLeft + cell.offsetWidth / 2;
+    const y = cell.offsetTop + cell.offsetHeight / 2;
+
+    const scale = 1.5;
+
+    const moveX = viewport.clientWidth / 2 - x * scale;
+    const moveY = viewport.clientHeight / 2 - y * scale;
+
+    const minX = viewport.clientWidth - 900 * scale;
+    const minY = viewport.clientHeight - 675 * scale;
+
+    const finalX = Math.min(0, Math.max(minX, moveX));
+    const finalY = Math.min(0, Math.max(minY, moveY));
+
+    board.style.transform =
+        `translate(${finalX}px, ${finalY}px) scale(${scale})`;
+}
+
+function updateUI() {
+    const player = players[currentPlayer];
+
+    document.getElementById("turnInfo").textContent =
+        "Teraz tura: " + player.name;
+
+    document.getElementById("playerInfo").innerHTML = `
+        <div class="info white">👤 ${player.name}</div>
+        <div class="info white">Wiek: ${player.age} lat</div>
+        <div class="info white">Edukacja: ${player.education}</div>
+        <div class="info white">Praca: ${player.job}</div>
+        <div class="info green">Zarobki: ${player.salary}$</div>
+        <div class="info red">Podatki: ${player.tax}$</div>
+        <div class="info white">Pieniadze: ${player.money}$</div>
+        <div class="info white">Dom: ${player.house}</div>
+        <div class="info white">Szczescie: ${player.happiness}/100</div>
+    `;
+
+    document.getElementById("playersList").innerHTML =
+        players.map((p, i) => `
+            <div class="info"
+            style="border-left:4px solid ${COLORS[i]}">
+                ${p.name} | ${p.age} lat
+                ${i === currentPlayer ? " ← TURA" : ""}
+            </div>
+        `).join("");
+
+    document.getElementById("rollButton").disabled =
+        hasRolled || player.finished;
+}
+
+function rollDice() {
+    if (hasRolled || moving || pendingEvent) return;
+
+    hasRolled = true;
+
+    const dice = Math.floor(Math.random() * 6) + 1;
+
+    document.getElementById("diceResult").textContent =
+        "🎲 " + dice;
+
+    movePlayer(dice);
+}
+
+function movePlayer(amount) {
+    moving = true;
+
+    const player = players[currentPlayer];
+
+    let steps = 0;
+
+    const interval = setInterval(() => {
+        player.position++;
+        steps++;
+
+        if (player.position >= TOTAL_CELLS - 1) {
+            player.position = TOTAL_CELLS - 1;
+        }
+
+        renderTokens();
+        focusCamera();
+
+        if (steps >= amount ||
+            player.position >= TOTAL_CELLS - 1) {
+
+            clearInterval(interval);
+            moving = false;
+
+            if (player.position === TOTAL_CELLS - 1) {
+                player.finished = true;
+                showEvent(
+                    "META!",
+                    player.name + " dotarl do mety!",
+                    [{text: "OK", action: closeEvent}]
+                );
+            } else {
+                checkCell();
+            }
+
+            updateUI();
+        }
+    }, 350);
+}
+
+function checkCell() {
+    const player = players[currentPlayer];
+    const type = cellTypes[player.position] || "NORMAL";
+
+    switch (type) {
+        case "SCHOOL":
+            schoolEvent();
+            break;
+
+        case "UNIVERSITY":
+            universityEvent();
+            break;
+
+        case "WORK":
+            workEvent();
+            break;
+
+        case "CHURCH":
+            churchEvent();
+            break;
+
+        case "HOUSE":
+            houseEvent();
+            break;
+
+        default:
+            randomEvent();
+    }
+}
+
+function showEvent(title, description, buttons) {
+    pendingEvent = true;
+
+    document.getElementById("eventTitle").textContent = title;
+    document.getElementById("eventDescription").textContent = description;
+
+    const container = document.getElementById("eventButtons");
+    container.innerHTML = "";
+
+    buttons.forEach(button => {
+        const el = document.createElement("button");
+        el.textContent = button.text;
+        el.style.margin = "4px";
+        el.onclick = button.action;
+        container.appendChild(el);
+    });
+
+    document.getElementById("eventBox").classList.remove("hidden");
+}
+
+function closeEvent() {
+    document.getElementById("eventBox").classList.add("hidden");
+    pendingEvent = null;
+    updateUI();
+}
+
+function schoolEvent() {
+    const p = players[currentPlayer];
+
+    if (p.age >= 16) {
+        showEvent(
+            "SZKOLA",
+            "Mozesz kontynuowac edukacje lub przygotowac sie do pracy.",
+            [{text: "DALEJ", action: closeEvent}]
+        );
+    } else {
+        showEvent(
+            "SZKOLA",
+            "Uczysz sie w szkole. Edukacja jest wazna!",
+            [{text: "DALEJ", action: closeEvent}]
+        );
+    }
+}
+
+function universityEvent() {
+    const p = players[currentPlayer];
+
+    if (p.age < 19) {
+        showEvent(
+            "UNIWERSYTET",
+            "Musisz miec przynajmniej 19 lat.",
+            [{text: "OK", action: closeEvent}]
+        );
+        return;
+    }
+
+    showEvent(
+        "UNIWERSYTET",
+        "Mozesz rozpoczac studia lub pominac uniwersytet i isc do pracy.",
+        [
+            {
+                text: "STUDIUJ",
+                action: () => {
+                    p.studying = true;
+                    p.education = "Student";
+                    p.money -= 500;
+                    closeEvent();
+                    updateUI();
+                }
+            },
+            {
+                text: "POMIN STUDIA",
+                action: () => {
+                    p.studying = false;
+                    p.education = "Bez studiow";
+                    closeEvent();
+                    updateUI();
+                }
+            }
+        ]
+    );
+}
+
+function workEvent() {
+    const p = players[currentPlayer];
+
+    if (p.age < 16) {
+        showEvent(
+            "PRACA",
+            "Mozesz podjac prace po ukonczeniu 16 lat.",
+            [{text: "OK", action: closeEvent}]
+        );
+        return;
+    }
+
+    const jobs = [
+        {name: "Pomocnik", salary: 1500},
+        {name: "Sprzedawca", salary: 2200},
+        {name: "Pracownik biurowy", salary: 2800}
+    ];
+
+    if (p.universityCompleted) {
+        jobs.push(
+            {name: "Inzynier", salary: 5500},
+            {name: "Lekarz", salary: 6500},
+            {name: "Programista", salary: 6000}
+        );
+    }
+
+    showEvent(
+        "OFERTY PRACY",
+        "Wybierz zawod. Zarobki zależą od wyksztalcenia.",
+        jobs.map(job => ({
+            text: job.name + " (" + job.salary + "$)",
+            action: () => {
+                p.job = job.name;
+                p.salary = job.salary;
+                closeEvent();
+                updateUI();
+            }
+        }))
+    );
+}
+
+function churchEvent() {
+    const p = players[currentPlayer];
+
+    showEvent(
+        "KOSCIOL",
+        "Miejsce odpoczynku i spotkan.",
+        [
+            {
+                text: "ODPOCZNIJ",
+                action: () => {
+                    p.happiness = Math.min(100, p.happiness + 10);
+                    closeEvent();
+                    updateUI();
+                }
+            },
+            {text: "DALEJ", action: closeEvent}
+        ]
+    );
+}
+
+function houseEvent() {
+    const p = players[currentPlayer];
+
+    showEvent(
+        "DOM",
+        "Mozesz kupic dom za 3000$.",
+        [
+            {
+                text: "KUP DOM",
+                action: () => {
+                    if (p.money >= 3000 && p.house === "Brak") {
+                        p.money -= 3000;
+                        p.house = "Wlasny dom";
+                        p.happiness = Math.min(100, p.happiness + 15);
+                    }
+                    closeEvent();
+                    updateUI();
+                }
+            },
+            {text: "POMIN", action: closeEvent}
+        ]
+    );
+}
+
+function randomEvent() {
+    const p = players[currentPlayer];
+
+    const events = [
+        {
+            title: "PREZENT",
+            description: "Otrzymujesz 500$!",
+            action: () => p.money += 500
+        },
+        {
+            title: "NIESPODZIEWANY WYDATEK",
+            description: "Tracisz 200$.",
+            action: () => p.money -= 200
+        },
+        {
+            title: "DOBRY DZIEN",
+            description: "Twoje szczescie wzrasta o 10.",
+            action: () => p.happiness = Math.min(100, p.happiness + 10)
+        },
+        {
+            title: "ZWYKLY DZIEN",
+            description: "Nic szczegolnego sie nie wydarzylo.",
+            action: () => {}
+        }
+    ];
+
+    const event = events[Math.floor(Math.random() * events.length)];
+
+    event.action();
+
+    showEvent(
+        event.title,
+        event.description,
+        [{text: "DALEJ", action: closeEvent}]
+    );
+}
+
+function nextTurn() {
+    if (moving || pendingEvent) return;
+
+    if (!hasRolled) {
+        showEvent(
+            "TURA",
+            "Najpierw rzuc kostka!",
+            [{text: "OK", action: closeEvent}]
+        );
+        return;
+    }
+
+    const oldPlayer = players[currentPlayer];
+
+    // Rozliczenie wynagrodzenia
+    if (oldPlayer.job !== "Brak pracy") {
+        oldPlayer.tax = Math.round(oldPlayer.salary * 0.4);
+        oldPlayer.money += oldPlayer.salary - oldPlayer.tax;
+    } else {
+        oldPlayer.tax = 0;
+    }
+
+    oldPlayer.turns++;
+
+    // Co 5 tur gracza uplywa kolejny rok
+    if (oldPlayer.turns % 5 === 0) {
+        oldPlayer.age++;
+
+        if (oldPlayer.age === 16) {
+            oldPlayer.education = "Szkola srednia";
+        }
+    }
+
+    if (oldPlayer.studying && oldPlayer.turns % 5 === 0) {
+        if (oldPlayer.age >= 24) {
+            oldPlayer.studying = false;
+            oldPlayer.universityCompleted = true;
+            oldPlayer.education = "Wyksztalcenie wyzsze";
+        }
+    }
+
+    let next = currentPlayer;
+
+    do {
+        next = (next + 1) % players.length;
+    } while (players[next].finished &&
+             players.some(p => !p.finished));
+
+    currentPlayer = next;
+    hasRolled = false;
+
+    round++;
+
+    document.getElementById("diceResult").textContent = "🎲 -";
+
+    updateUI();
+    focusCamera();
+}
+</script>
+
 </body>
 </html>
