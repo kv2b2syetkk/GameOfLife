@@ -1,0 +1,382 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+    --purple: #a855f7;
+    --dark: #100d18;
+    --panel: #1c1727;
+    --white: #ffffff;
+    --red: #e53935;
+    --green: #2eae59;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--dark);
+    color: white;
+    font-family: 'Nunito', sans-serif;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.screen {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background:
+        radial-gradient(circle at top, #392052, transparent 55%),
+        var(--dark);
+}
+
+.start-box {
+    width: 100%;
+    max-width: 470px;
+    padding: 35px;
+    background: var(--panel);
+    border: 1px solid #49315e;
+    border-radius: 22px;
+    text-align: center;
+    box-shadow: 0 15px 60px #0008;
+}
+
+.logo {
+    color: #d7a5ff;
+    font-size: clamp(30px, 7vw, 48px);
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    color: #b7a9c5;
+    margin-bottom: 30px;
+}
+
+h2 {
+    margin-top: 20px;
+}
+
+select, input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #57416b;
+    background: #100d18;
+    color: white;
+    border-radius: 9px;
+    font-size: 15px;
+    margin-top: 8px;
+}
+
+.player-input {
+    margin-top: 12px;
+}
+
+.main-button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 15px;
+    background: var(--purple);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-weight: 900;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.main-button:hover {
+    background: #9333ea;
+    transform: translateY(-2px);
+}
+
+.topbar {
+    min-height: 65px;
+    padding: 12px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: #1c1727;
+    border-bottom: 1px solid #49315e;
+}
+
+.small-logo {
+    color: #d7a5ff;
+    font-weight: 900;
+    font-size: 19px;
+}
+
+#turnInfo {
+    background: #342044;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-weight: 900;
+    text-align: center;
+}
+
+.game-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 20px;
+    padding: 20px;
+}
+
+.sidebar {
+    background: var(--panel);
+    padding: 17px;
+    border-radius: 15px;
+    height: fit-content;
+}
+
+.player-card {
+    background: #292135;
+    border: 1px solid #443452;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.player-card.active {
+    border-color: var(--purple);
+    box-shadow: 0 0 12px #a855f755;
+}
+
+.player-card h3 {
+    margin: 0 0 8px;
+}
+
+.player-card p {
+    margin: 4px 0;
+    color: #d1c5db;
+    font-size: 13px;
+}
+
+.dice-box {
+    margin-top: 25px;
+    text-align: center;
+}
+
+#dice {
+    font-size: 55px;
+}
+
+.legend {
+    margin-top: 25px;
+    font-size: 14px;
+}
+
+.legend p {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.dot.red {
+    background: var(--red);
+}
+
+.dot.green {
+    background: var(--green);
+}
+
+.dot.white {
+    background: white;
+}
+
+.board-section {
+    min-width: 0;
+    background: var(--panel);
+    border-radius: 15px;
+    padding: 18px;
+}
+
+.board-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.board-heading h2 {
+    margin: 0;
+}
+
+.board-heading span {
+    color: #c9a1e9;
+    font-weight: 800;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.tile {
+    position: relative;
+    aspect-ratio: 1;
+    min-width: 0;
+    border: 2px solid #c8c8c8;
+    background: #f5f5f5;
+    color: #191919;
+    border-radius: 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(8px, 1.1vw, 13px);
+    font-weight: 900;
+    overflow: hidden;
+}
+
+.tile.tax {
+    background: var(--red);
+    border-color: #ff7773;
+    color: white;
+}
+
+.tile.income {
+    background: var(--green);
+    border-color: #7ce69c;
+    color: white;
+}
+
+.tile.special {
+    border: 2px dashed #999;
+}
+
+.tile-number {
+    font-size: 10px;
+    opacity: 0.75;
+}
+
+.tile-icon {
+    font-size: clamp(12px, 2vw, 21px);
+}
+
+.pawns {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px;
+    position: absolute;
+    bottom: 2px;
+}
+
+.pawn {
+    width: 11px;
+    height: 11px;
+    border: 1px solid #222;
+    border-radius: 50%;
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: #000b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    z-index: 20;
+}
+
+.modal-box {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #211a2d;
+    border: 1px solid #76518f;
+    border-radius: 18px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 15px 60px #0009;
+}
+
+.close-button {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 27px;
+    cursor: pointer;
+}
+
+.modal-box h2 {
+    color: #d7a5ff;
+}
+
+.choice {
+    width: 100%;
+    display: block;
+    padding: 14px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: 1px solid #634779;
+    background: #332440;
+    color: white;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.choice:hover {
+    background: #49315e;
+    border-color: var(--purple);
+}
+
+.choice strong {
+    display: block;
+    font-size: 17px;
+}
+
+.choice small {
+    color: #c8b7d4;
+}
+
+@media (max-width: 800px) {
+    .game-layout {
+        grid-template-columns: 1fr;
+        padding: 10px;
+    }
+
+    .board {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .topbar {
+        flex-direction: column;
+    }
+
+    .start-box {
+        padding: 24px;
+    }
+}
+
+@media (max-width: 400px) {
+    .board {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .modal-box {
+        padding: 23px 15px;
+    }
+}
