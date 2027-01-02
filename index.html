@@ -2,592 +2,103 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Game Of Life</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#17231b;color:white;font-family:Arial,sans-serif}
-button,input,select{font:inherit}
-button{border:0;border-radius:10px;padding:12px 17px;font-weight:bold;cursor:pointer;background:#eee;color:#222}
-button:hover{filter:brightness(.9)}
-button:disabled{opacity:.4;cursor:not-allowed}
-#setup{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle,#38583c,#101b13);z-index:10;padding:15px}
-.panel{width:min(440px,95vw);padding:26px;background:#202e24;border:1px solid #637d63;border-radius:18px;box-shadow:0 15px 50px #0008}
-.panel h1{text-align:center;margin-top:0}
-.panel input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:0}
-.panel select{width:100%;padding:12px;border-radius:8px}
-#start{width:100%;background:#7bd67d;margin-top:12px}
-#game{display:none}
-#header{position:fixed;top:10px;left:10px;right:10px;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
-.box{background:#19251eeF;border:1px solid #526c55;border-radius:12px;padding:11px 14px;pointer-events:auto}
-#stats{display:flex;gap:7px;flex-wrap:wrap;max-width:70vw}
-.stat{background:#2c3c30;border-radius:7px;padding:6px 9px;font-size:13px}
-.green{color:#7ee38c}.red{color:#ff7777}
-#boardWrap{position:fixed;inset:0;overflow:hidden;background:#91ad78}
-#board{position:absolute;width:1500px;height:1100px;transform-origin:0 0}
-#board svg{position:absolute;inset:0;width:100%;height:100%}
-.tile{position:absolute;width:82px;height:82px;border:4px solid #fff;border-radius:15px;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;color:#18221a;font-size:12px;font-weight:bold;box-shadow:0 5px 0 #0003;transform:translate(-50%,-50%);z-index:2;padding:4px}
-.tile b{font-size:23px}
-.tile small{font-size:10px;margin-top:3px}
-.tile.start{background:#70d17b}
-.tile.work{background:#83d58b}
-.tile.tax{background:#ef7777}
-.tile.education{background:#78bce9}
-.tile.marry{background:#d6a0e9}
-.tile.event{background:#f4c86b}
-.tile.home{background:#d6b18a}
-.tile.finish{background:#e8e8e8}
-.player{position:absolute;width:27px;height:27px;border:3px solid white;border-radius:50%;z-index:5;transform:translate(-50%,-50%);box-shadow:0 3px 6px #0008;transition:left .08s linear,top .08s linear}
-#controls{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:9px;align-items:center;background:#18251eeF;padding:10px;border:1px solid #536a56;border-radius:15px}
-#roll{background:#f0c65c;font-size:16px}
-#dice{font-size:32px;min-width:45px;text-align:center}
-#turn{background:#78d77d}
-#modal{display:none;position:fixed;inset:0;z-index:8;background:#0009;align-items:center;justify-content:center;padding:15px}
-.modalPanel{width:min(430px,95vw);max-height:85vh;overflow:auto;background:#202e24;border:2px solid #a1c99b;border-radius:18px;padding:22px;box-shadow:0 15px 60px #0009;text-align:center}
-.modalPanel h2{margin-top:0}
-#modalButtons{display:grid;gap:9px;margin-top:18px}
-#modalButtons button{width:100%}
-#modalText{line-height:1.5;color:#e0e9df}
-#toast{position:fixed;top:85px;left:50%;transform:translateX(-50%);background:#17251eeF;border-radius:10px;padding:10px 16px;z-index:6;display:none}
-#playersList{margin-top:12px;font-size:13px;color:#cbd9ca}
-@media(max-width:700px){
- #header{flex-direction:column}
- #stats{max-width:95vw}
- #controls{bottom:8px}
- #board{transform-origin:0 0}
- .box{padding:8px}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ranczo - Planszowka</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div id="setup">
- <div class="panel">
-  <h1>🌍 GAME OF LIFE</h1>
-  <p>Liczba graczy:</p>
-  <select id="playerCount">
-   <option value="1">1 gracz</option>
-   <option value="2">2 graczy</option>
-   <option value="3">3 graczy</option>
-   <option value="4">4 graczy</option>
-  </select>
-  <div id="nameFields"></div>
-  <button id="start">ROZPOCZNIJ GRE</button>
- </div>
-</div>
+<header class="topbar">
+  <div class="brand">🌾 RANCZO</div>
+  <div class="subtitle">Wielka gra w Wilkowyjach</div>
+</header>
 
-<div id="game">
- <div id="boardWrap">
-  <div id="board">
-   <svg id="roads" viewBox="0 0 1500 1100"></svg>
-   <div id="tiles"></div>
-   <div id="playerPieces"></div>
+<main>
+  <section id="characterScreen" class="screen">
+    <div class="intro">
+      <p class="eyebrow">WILKOWYJE ZAPRASZAJA</p>
+      <h1>Wybierz swoja postac</h1>
+      <p>Każda postać ma inną pensję i specjalny bonus.</p>
+    </div>
+
+    <div id="characterGrid" class="character-grid"></div>
+
+    <div class="setup-bar">
+      <label>
+        Liczba graczy:
+        <select id="playerCount">
+          <option value="1">1</option>
+          <option value="2" selected>2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+      </label>
+      <span id="chosenSummary">Wybrano: 0/2</span>
+      <button id="startGame" class="primary" disabled>ROZPOCZNIJ GRE</button>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game-heading">
+      <div>
+        <p class="eyebrow">PLANSZOWKA</p>
+        <h1>Wilkowyje</h1>
+      </div>
+      <div class="turn-box">Teraz tura: <strong id="turnName"></strong></div>
+    </div>
+
+    <div class="game-layout">
+      <section class="board-panel">
+        <div class="board-top">
+          <div>
+            <strong>TRASA PRZEZ WILKOWYJE</strong>
+            <small>Rzuc kostka i wybierz droge na rozwidleniu</small>
+          </div>
+          <div class="dice" id="diceFace">🎲</div>
+        </div>
+
+        <div id="board" class="board"></div>
+
+        <div class="legend">
+          <strong>LEGENDA</strong>
+          <span><i class="dot income"></i>Zarabianie</span>
+          <span><i class="dot expense"></i>Wydatki</span>
+          <span><i class="dot life"></i>Zycie</span>
+          <span><i class="dot special"></i>Specjalne</span>
+          <span><i class="dot chance"></i>Losowe</span>
+          <span><i class="dot start"></i>Start / Meta</span>
+        </div>
+
+        <div class="controls">
+          <button id="rollDice" class="primary">RZUC KOSTKA</button>
+          <button id="endTurn" class="secondary" disabled>ZAKONCZ TURE</button>
+          <p id="statusText">Rzuc kostka, aby ruszyc.</p>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="side-card">
+          <h2>Gracze</h2>
+          <div id="playerList"></div>
+        </section>
+
+        <section class="side-card">
+          <h2>Historia wydarzen</h2>
+          <div id="log" class="log"></div>
+        </section>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<div id="modalLayer" class="modal-layer hidden">
+  <div class="modal">
+    <button id="closeModal" class="close">×</button>
+    <div id="modalContent"></div>
   </div>
- </div>
-
- <div id="header">
-  <div class="box"><b id="turnLabel">Teraz tura: Gracz 1</b><div id="playersList"></div></div>
-  <div class="box" id="stats"></div>
- </div>
-
- <div id="toast"></div>
-
- <div id="controls">
-  <div id="dice">🎲</div>
-  <button id="roll">RZUC KOSTKA</button>
-  <button id="turn" disabled>ZAKONCZ TURE</button>
- </div>
 </div>
 
-<div id="modal">
- <div class="modalPanel">
-  <h2 id="modalTitle">Wydarzenie</h2>
-  <div id="modalText"></div>
-  <div id="modalButtons"></div>
- </div>
-</div>
-
-<script>
-const $=id=>document.getElementById(id);
-
-const tileData=[
- [120,160,"START","start","🚩"],
- [280,160,"EDUKACJA","education","🎓"],
- [440,160,"WYDARZENIE","event","⭐"],
- [600,160,"ROZWIDLENIE","event","↗️"],
- [760,160,"PRACA","work","💼"],
- [920,160,"PODATKI","tax","💸"],
- [1080,160,"MARRY","marry","💍"],
- [1240,160,"DOM","home","🏠"],
- [1380,300,"WOLNE","event","✨"],
- [1240,440,"STUDIA","education","🎓"],
- [1080,440,"PRACA","work","💼"],
- [920,440,"DZIECI","event","👶"],
- [760,440,"PODATKI","tax","💸"],
- [600,440,"WYDARZENIE","event","⭐"],
- [440,440,"ROZWIDLENIE","event","↙️"],
- [280,440,"DOM","home","🏠"],
- [120,440,"WOLNE","event","✨"],
- [120,600,"PRACA","work","💼"],
- [280,600,"MARRY","marry","💍"],
- [440,600,"PODATKI","tax","💸"],
- [600,600,"STUDIA","education","🎓"],
- [760,600,"WYDARZENIE","event","⭐"],
- [920,600,"PRACA","work","💼"],
- [1080,600,"DOM","home","🏠"],
- [1240,600,"PODATKI","tax","💸"],
- [1380,760,"WYDARZENIE","event","⭐"],
- [1240,900,"META","finish","🏆"]
-];
-
-// Glowna trasa planszy.
-const mainPath=Array.from({length:tileData.length},(_,i)=>i);
-
-// Dodatkowe odnogi. Kazda laczy sie ponownie z glowna trasa.
-const branches=[
- {from:3,to:7,ids:[27,28],coords:[[680,300],[900,300]],names:["UNIWERSYTET","STYPENDIUM"]},
- {from:14,to:17,ids:[29,30],coords:[[440,520],[280,520]],names:["KARIERA","KURS"]},
- {from:20,to:24,ids:[31,32],coords:[[760,760],[1000,760]],names:["INWESTYCJA","SZANSA"]}
-];
-
-const tiles={};
-tileData.forEach((d,i)=>tiles[i]={id:i,x:d[0],y:d[1],name:d[2],type:d[3],icon:d[4],links:[]});
-
-branches.forEach(branch=>{
- branch.ids.forEach((id,j)=>{
-  tiles[id]={
-   id,x:branch.coords[j][0],y:branch.coords[j][1],
-   name:branch.names[j],type:"event",icon:"✨",links:[]
-  };
- });
-});
-
-function connect(a,b){
- if(!tiles[a].links.includes(b))tiles[a].links.push(b);
- if(!tiles[b].links.includes(a))tiles[b].links.push(a);
-}
-for(let i=0;i<mainPath.length-1;i++)connect(i,i+1);
-branches.forEach(b=>{
- connect(b.from,b.ids[0]);
- connect(b.ids[0],b.ids[1]);
- connect(b.ids[1],b.to);
-});
-
-let players=[];
-let current=0;
-let moving=false;
-let remaining=0;
-let previous=null;
-let currentNode=0;
-let chosenNext=null;
-let waitingFork=false;
-let awaitingEvent=false;
-let rolling=false;
-let gameStarted=false;
-let animationId=null;
-
-const playerColors=["#ff5555","#55baff","#ffd34d","#c17aff"];
-
-function showNames(){
- const count=Number($("playerCount").value);
- $("nameFields").innerHTML="";
- for(let i=0;i<count;i++){
-  const input=document.createElement("input");
-  input.id="name"+i;
-  input.placeholder="Nazwa gracza "+(i+1);
-  $("nameFields").appendChild(input);
- }
-}
-$("playerCount").onchange=showNames;
-showNames();
-
-function createPlayers(){
- players=[];
- const count=Number($("playerCount").value);
- for(let i=0;i<count;i++){
-  players.push({
-   name:$("name"+i).value.trim()||"Gracz "+(i+1),
-   color:playerColors[i],
-   tile:0,
-   money:1000,
-   age:18,
-   job:null,
-   salary:0,
-   education:"Podstawowe",
-   married:false,
-   children:0,
-   turns:0,
-   graduated:false
-  });
- }
-}
-
-function buildBoard(){
- $("tiles").innerHTML="";
- $("playerPieces").innerHTML="";
- const svg=$("roads");
- svg.innerHTML="";
-
- const ns="http://www.w3.org/2000/svg";
- const allEdges=[];
- Object.values(tiles).forEach(t=>{
-  t.links.forEach(id=>{
-   if(t.id<id)allEdges.push([t,tiles[id]]);
-  });
- });
-
- allEdges.forEach(([a,b])=>{
-  const line=document.createElementNS(ns,"line");
-  line.setAttribute("x1",a.x);
-  line.setAttribute("y1",a.y);
-  line.setAttribute("x2",b.x);
-  line.setAttribute("y2",b.y);
-  line.setAttribute("stroke","#e5dfc9");
-  line.setAttribute("stroke-width","18");
-  line.setAttribute("stroke-linecap","round");
-  svg.appendChild(line);
-
-  const inner=document.createElementNS(ns,"line");
-  inner.setAttribute("x1",a.x);
-  inner.setAttribute("y1",a.y);
-  inner.setAttribute("x2",b.x);
-  inner.setAttribute("y2",b.y);
-  inner.setAttribute("stroke","#a3a18d");
-  inner.setAttribute("stroke-width","3");
-  inner.setAttribute("stroke-dasharray","9 9");
-  svg.appendChild(inner);
- });
-
- Object.values(tiles).forEach(t=>{
-  const el=document.createElement("div");
-  el.className="tile "+t.type;
-  el.style.left=t.x+"px";
-  el.style.top=t.y+"px";
-  el.innerHTML="<b>"+t.icon+"</b>"+t.name;
-  $("tiles").appendChild(el);
- });
-
- players.forEach((p,i)=>{
-  const el=document.createElement("div");
-  el.className="player";
-  el.id="piece"+i;
-  el.style.background=p.color;
-  $("playerPieces").appendChild(el);
- });
-}
-
-function updatePiece(i){
- const p=players[i];
- const t=tiles[p.tile];
- const el=$("piece"+i);
- const offset=i*8-((players.length-1)*4);
- el.style.left=(t.x+offset)+"px";
- el.style.top=(t.y+offset)+"px";
-}
-
-function updateUI(){
- const p=players[current];
- $("turnLabel").textContent="Teraz tura: "+p.name;
- $("stats").innerHTML=`
- <span class="stat">Wiek: ${p.age}</span>
- <span class="stat">Edukacja: ${p.education}</span>
- <span class="stat">Praca: ${p.job||"Brak pracy"}</span>
- <span class="stat green">Pensja: ${p.salary}$</span>
- <span class="stat">Pieniadze: ${p.money}$</span>
- <span class="stat red">Podatki: ${p.tax||0}$</span>
- <span class="stat">Stan cywilny: ${p.married?"Malzenstwo":"Singiel"}</span>`;
- $("playersList").textContent=players.map((x,i)=>
-  (i+1)+". "+x.name+"  "+x.money+"$"
- ).join("  |  ");
-}
-
-function showToast(message){
- $("toast").textContent=message;
- $("toast").style.display="block";
- setTimeout(()=>$("toast").style.display="none",2200);
-}
-
-function showModal(title,text,buttons){
- $("modalTitle").textContent=title;
- $("modalText").textContent=text;
- const holder=$("modalButtons");
- holder.innerHTML="";
- buttons.forEach(item=>{
-  const b=document.createElement("button");
-  b.textContent=item.label;
-  b.onclick=item.action;
-  holder.appendChild(b);
- });
- $("modal").style.display="flex";
-}
-
-function closeModal(){
- $("modal").style.display="none";
-}
-
-function finishMovement(){
- moving=false;
- waitingFork=false;
- chosenNext=null;
- const p=players[current];
- const t=tiles[p.tile];
- updatePiece(current);
- updateUI();
- landOnTile(t);
-}
-
-function landOnTile(t){
- awaitingEvent=true;
- const p=players[current];
- let title=t.name;
- let description="";
-
- if(t.type==="start"){
-  description="Rozpoczynasz swoja droge przez zycie!";
- }else if(t.type==="work"){
-  description="Czas znalezc prace lub zmienic zawod.";
-  showModal("💼 PRACA",description,[
-   {label:"Pomocnik: 100$ / ture",action:()=>setJob("Pomocnik",100)},
-   {label:"Sprzedawca: 180$ / ture",action:()=>setJob("Sprzedawca",180)},
-   {label:"Pracownik biurowy: 250$ / ture",action:()=>setJob("Pracownik biurowy",250)},
-   ...(p.graduated?[
-    {label:"Programista: 500$ / ture",action:()=>setJob("Programista",500)},
-    {label:"Lekarz: 600$ / ture",action:()=>setJob("Lekarz",600)},
-    {label:"Inzynier: 450$ / ture",action:()=>setJob("Inzynier",450)}
-   ]:[]),
-   {label:"Nie podejmuje pracy",action:()=>completeEvent()}
-  ]);
-  return;
- }else if(t.type==="tax"){
-  const amount=150;
-  p.money-=amount;
-  p.tax=amount;
-  description="Placisz "+amount+"$ podatku.";
- }else if(t.type==="marry"){
-  showModal("💍 MARRY","Nadszedl czas na decyzje dotyczaca malzenstwa.",[
-   {label:"Wez slub",action:()=>{
-    if(!p.married){p.married=true;showToast("Gracz zawarl malzenstwo!");}
-    else showToast("Jestes juz w malzenstwie.");
-    completeEvent();
-   }},
-   {label:"Pomin",action:completeEvent}
-  ]);
-  return;
- }else if(t.type==="education"){
-  showModal("🎓 EDUKACJA","Wybierz swoja droge edukacji.",[
-   {label:"Rozpocznij studia",action:()=>{
-    if(p.graduated){showToast("Masz juz wyzsze wyksztalcenie.");}
-    else{
-     p.education="Student";
-     p.study=(p.study||0)+1;
-     if(p.study>=3){p.graduated=true;p.education="Wyzsze";}
-     showToast("Postep studiow: "+Math.min(p.study,3)+"/3");
-    }
-    completeEvent();
-   }},
-   {label:"Pomin studia",action:()=>{
-    p.education="Srednie";
-    completeEvent();
-   }}
-  ]);
-  return;
- }else if(t.name==="DZIECI"){
-  showModal("👶 RODZINA","Mozesz powiekszyc rodzine.",[
-   {label:"Powitaj dziecko",action:()=>{
-    p.children++;
-    showToast("W rodzinie pojawilo sie dziecko!");
-    completeEvent();
-   }},
-   {label:"Pomin",action:completeEvent}
-  ]);
-  return;
- }else if(t.name==="STYPENDIUM"){
-  p.money+=200;
-  description="Otrzymujesz stypendium: +200$.";
- }else if(t.name==="KARIERA"){
-  description="Zdobywasz doswiadczenie zawodowe. Twoja pensja wzrasta o 50$.";
-  if(p.job){p.salary+=50;}
- }else if(t.name==="KURS"){
-  p.education="Kurs zawodowy";
-  description="Ukonczyles kurs zawodowy.";
- }else if(t.name==="INWESTYCJA"){
-  description="Mozesz zainwestowac 200$.";
-  showModal("📈 INWESTYCJA",description,[
-   {label:"Zainwestuj 200$",action:()=>{
-    if(p.money>=200){p.money-=200;p.investment=(p.investment||0)+1;showToast("Inwestycja wykonana.");}
-    else showToast("Nie masz wystarczajaco pieniedzy.");
-    completeEvent();
-   }},
-   {label:"Pomin",action:completeEvent}
-  ]);
-  return;
- }else if(t.name==="SZANSA"){
-  const amount=Math.random()<.5?150:-100;
-  p.money+=amount;
-  description=amount>0?"Szczescie! Otrzymujesz 150$.":"Nieprzewidziany wydatek: tracisz 100$.";
- }else if(t.type==="home"){
-  description="Mozesz odpoczac we wlasnym domu.";
- }else if(t.type==="finish"){
-  description="Dotarles do mety! Gratulacje!";
-  showToast(p.name+" dotarl do mety!");
- }else{
-  const events=[
-   ["Otrzymujesz prezent: +100$.",100],
-   ["Nieplanowany wydatek: -100$.",-100],
-   ["Premia za dobre wyniki: +150$. ",150],
-   ["Pomagasz znajomemu: -50$.",-50]
-  ];
-  const e=events[Math.floor(Math.random()*events.length)];
-  p.money+=e[1];
-  description=e[0];
- }
- showModal(title,description,[
-  {label:"DALEJ",action:completeEvent}
- ]);
-}
-
-function setJob(job,salary){
- const p=players[current];
- p.job=job;p.salary=salary;
- showToast("Nowa praca: "+job);
- completeEvent();
-}
-
-function completeEvent(){
- closeModal();
- awaitingEvent=false;
- $("turn").disabled=false;
- $("roll").disabled=true;
- updateUI();
-}
-
-function optionsFromCurrent(){
- const p=players[current];
- const t=tiles[p.tile];
- return t.links.filter(id=>id!==p.previous);
-}
-
-function moveOneStep(){
- if(remaining<=0){finishMovement();return;}
- const p=players[current];
- const options=optionsFromCurrent();
-
- if(options.length===0){
-  remaining=0;
-  finishMovement();
-  return;
- }
-
- if(options.length>1){
-  showFork(options);
-  return;
- }
-
- moveTo(options[0]);
-}
-
-function showFork(options){
- waitingFork=true;
- moving=false;
- showModal("🛤️ ROZWIDLENIE","W ktora strone chcesz isc?",options.map(id=>({
-  label:tiles[id].icon+" "+tiles[id].name,
-  action:()=>{
-   closeModal();
-   waitingFork=false;
-   moveTo(id);
-  }
- })));
-}
-
-function moveTo(id){
- const p=players[current];
- p.previous=p.tile;
- p.tile=id;
- remaining--;
- moving=true;
- const target=tiles[id];
- const start=tiles[p.previous];
- const duration=420;
- const started=performance.now();
-
- function animate(now){
-  if(!gameStarted)return;
-  const progress=Math.min(1,(now-started)/duration);
-  const x=start.x+(target.x-start.x)*progress;
-  const y=start.y+(target.y-start.y)*progress;
-  const offset=current*8-((players.length-1)*4);
-  $("piece"+current).style.left=(x+offset)+"px";
-  $("piece"+current).style.top=(y+offset)+"px";
-
-  if(progress<1){
-   animationId=requestAnimationFrame(animate);
-  }else{
-   moving=false;
-   if(remaining>0)moveOneStep();
-   else finishMovement();
-  }
- }
- animationId=requestAnimationFrame(animate);
-}
-
-function rollDice(){
- if(rolling||moving||awaitingEvent||waitingFork)return;
- rolling=true;
- $("roll").disabled=true;
- $("turn").disabled=true;
- const p=players[current];
-
- const result=1+Math.floor(Math.random()*6);
- let spins=0;
- const interval=setInterval(()=>{
-  $("dice").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][Math.floor(Math.random()*6)];
-  spins++;
-  if(spins>=9){
-   clearInterval(interval);
-   $("dice").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][result-1];
-   rolling=false;
-   remaining=result;
-   showToast(p.name+" wyrzuca "+result+"!");
-   setTimeout(moveOneStep,350);
-  }
- },80);
-}
-
-function endTurn(){
- if(moving||awaitingEvent||waitingFork||rolling)return;
- const p=players[current];
- p.turns++;
- p.age++;
-
- // Wynagrodzenie tylko dla osoby, ktora pracuje.
- if(p.job&&p.salary>0){
-  p.money+=p.salary;
-  showToast(p.name+" otrzymuje pensje: +"+p.salary+"$");
- }
- current=(current+1)%players.length;
- $("roll").disabled=false;
- $("turn").disabled=true;
- $("dice").textContent="🎲";
- updateUI();
-}
-
-$("roll").onclick=rollDice;
-$("turn").onclick=endTurn;
-
-$("start").onclick=()=>{
- createPlayers();
- buildBoard();
- players.forEach((p,i)=>updatePiece(i));
- $("setup").style.display="none";
- $("game").style.display="block";
- gameStarted=true;
- current=0;
- updateUI();
- $("roll").disabled=false;
- $("turn").disabled=true;
-};
-
-</script>
+<script src="script.js"></script>
 </body>
 </html>
